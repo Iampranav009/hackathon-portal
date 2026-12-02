@@ -1,6 +1,6 @@
 {
- "lastScanned": "2026-12-01",
- "count": 59,
+ "lastScanned": "2026-12-02",
+ "count": 60,
  "events": [
   {
    "title": "HACK WITH GDG S4",
@@ -473,6 +473,14 @@
    "verified": false,
    "status": "unconfirmed",
    "lastScanned": "2026-11-21"
+  },
+  {
+   "title": "InnovaHack Chapter 2 · 2027 (Elite Forums, Mumbai-themed)",
+   "details": "InnovaHack Chapter 2 · 2027 — hybrid international AI/startup hackathon, ₹1,00,000 confirmed cash inside a ₹50L headline pool (rest is goodies/credits/incubation); registration NOT open yet, dates and finale venue unconfirmed. Watch-list only (1 Dec scan).",
+   "link": "https://innovahack.eliteforums.in/",
+   "verified": false,
+   "status": "unconfirmed",
+   "lastScanned": "2026-12-02"
   }
  ]
 }
