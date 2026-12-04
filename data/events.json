@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-04",
-  "count": 354,
+  "count": 356,
   "events": [
     {
       "id": "innerve-11-0-ait-pune",
@@ -9753,6 +9753,66 @@
       "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
       "addedDate": "2026-12-04",
       "lastScanned": "2026-12-04"
+    },
+    {
+      "id": "greenzy-agri-hackathon-2026",
+      "title": "Greenzy Agri Hackathon 2026",
+      "slug": "greenzy-agri-hackathon-2026",
+      "dates": "22 Dec 2026 – 30 Jan 2027 (build through 20 Jan)",
+      "deadline": "21 Dec 2026 (college confirmation required)",
+      "city": null,
+      "mode": null,
+      "fee": "Free for colleges with a Greenzy MoU; other fees not published",
+      "prize": "₹1,50,000 across 11 challenges",
+      "link": "https://greenzy.in/students/agrihackathon2026/",
+      "source": "Greenzy",
+      "category": "AgriTech",
+      "tags": [
+        "AgriTech",
+        "Engineering",
+        "AI / ML"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "description": "Engineering teams can work on a prototype for the grand challenge or submit a proposal for a smaller challenge. Build at your college or with Greenzy's technical team.",
+      "teams": "3–5 students",
+      "notes": "College must confirm each team. No student year limit is stated. Finalists pitch 29–30 January. Consult the organizer about category and fee if your college does not have an MoU.",
+      "addedDate": "2026-12-04",
+      "lastScanned": "2026-12-04",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
+    },
+    {
+      "id": "mit-india-national-level-hackathon-indore-2027",
+      "title": "MIT India National Level Hackathon — Indore 2027",
+      "slug": "mit-india-national-level-hackathon-indore-2027",
+      "dates": "27 Dec 2026 – 3 Jan 2027 (online pre-qualifier); 27 Jan regional; Pune finale date TBA",
+      "deadline": "25 Dec 2026",
+      "city": "Indore / Pune",
+      "mode": "hybrid",
+      "fee": "₹400 per team for online pre-qualifier; later rounds ₹2,000 / ₹4,000 per team",
+      "prize": "Regional software first prize ₹75,000; engineering finale first prize ₹1,00,000",
+      "link": "https://www.mitindia.com/events/2027/indore/hackathon/",
+      "source": "MIT India",
+      "category": "Engineering / Design",
+      "tags": [
+        "Engineering",
+        "Design",
+        "Student"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "description": "A national student hackathon with online pre-qualification, a regional round in Indore and a national finale in Pune.",
+      "teams": "3–6 students",
+      "notes": "Open to currently enrolled college or university students. The organizer lists separate fees for later qualifying rounds; final date not yet confirmed.",
+      "addedDate": "2026-12-04",
+      "lastScanned": "2026-12-04",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
     }
   ]
 }
