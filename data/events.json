@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-05",
-  "count": 372,
+  "count": 373,
   "events": [
     {
       "id": "innerve-11-0-ait-pune",
@@ -10283,6 +10283,32 @@
       "banner": null,
       "bannerSource": "placeholder",
       "bannerFit": "cover"
+    },
+    {
+      "id": "the-dawn-of-superintelligence-kaya-ai-grand-challenge",
+      "title": "The Dawn of Superintelligence | Kaya AI Grand Challenge ",
+      "slug": "the-dawn-of-superintelligence-kaya-ai-grand-challenge",
+      "dates": "30 Nov 2026 – 6 Dec 2026",
+      "deadline": "Ends 6 Dec 2026",
+      "city": "Mumbai",
+      "mode": "offline",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://kaya-ai-grand-challenge.devpost.com/",
+      "source": "Devpost",
+      "category": "New — auto-update",
+      "tags": [],
+      "bestFit": false,
+      "verified": false,
+      "status": "unconfirmed",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "About The Grand Challenge: The Dawn of Superintelligence Kaya AI is the #1 AI-powered Supply Chain Platform in construction, recognized by BuiltWorlds as a Top AI-Driven AEC Solution for 2026. Our India Hackathon is back for Edition 2, and it marks the dawn of a new era: superintelligence for con...",
+      "teams": null,
+      "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
+      "addedDate": "2026-12-05",
+      "lastScanned": "2026-12-05"
     }
   ]
 }
