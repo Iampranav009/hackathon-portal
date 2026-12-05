@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-05",
-  "count": 373,
+  "count": 372,
   "events": [
     {
       "id": "innerve-11-0-ait-pune",
@@ -10278,37 +10278,6 @@
       "description": "A global online student hackathon for building useful AI projects.",
       "teams": "1–4; students aged 13+; under 18 need guardian permission",
       "notes": "Registration is open; no separate registration cutoff was stated. Project submissions close 27 Dec at 10:30 PM IST.",
-      "addedDate": "2026-12-05",
-      "lastScanned": "2026-12-05",
-      "banner": null,
-      "bannerSource": "placeholder",
-      "bannerFit": "cover"
-    },
-    {
-      "id": "finnext-2027-hackindia",
-      "title": "FIN//NEXT 2027 — HackIndia Originals",
-      "slug": "finnext-2027-hackindia",
-      "dates": "Starts 18 Jan 2027",
-      "deadline": null,
-      "city": null,
-      "mode": "online",
-      "fee": "Free",
-      "prize": null,
-      "link": "https://hackindia.org/2027/hackindia-originals-finnext-2027",
-      "source": "HackIndia",
-      "category": "FinTech",
-      "tags": [
-        "Digital Payments",
-        "Fraud Prevention",
-        "Financial Inclusion",
-        "AI"
-      ],
-      "bestFit": false,
-      "verified": true,
-      "status": "open",
-      "description": "A national online fintech challenge for students, developers, researchers and founders across India.",
-      "teams": null,
-      "notes": "Registration is open; no cutoff is published. The official page gives conflicting end dates (26 and 28 Feb) and team-size guidance; confirm before planning.",
       "addedDate": "2026-12-05",
       "lastScanned": "2026-12-05",
       "banner": null,
