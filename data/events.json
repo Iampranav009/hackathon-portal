@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-07",
-  "count": 370,
+  "count": 373,
   "events": [
     {
       "id": "innerve-11-0-ait-pune",
@@ -10249,6 +10249,97 @@
       "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
       "addedDate": "2026-12-06",
       "lastScanned": "2026-12-06"
+    },
+    {
+      "id": "versehack-1-0-buildverse",
+      "title": "VerseHack 1.0 — BuildVerse",
+      "slug": "versehack-1-0-buildverse",
+      "dates": "Online first round through 31 Dec 2026; shortlist 3 Jan 2027",
+      "deadline": "31 Dec 2026, 11:59 PM IST",
+      "city": null,
+      "mode": "online",
+      "fee": "Free",
+      "prize": "Non-cash rewards",
+      "link": "https://api.unstop.com/hackathons/versehack-10-open-innovation-hackathon-buildverse-community-1845342",
+      "source": "Unstop",
+      "category": "Open Innovation",
+      "tags": [
+        "Open Innovation",
+        "Student",
+        "Pitch"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "description": "Start with a deck of up to eight slides. A prototype is encouraged but not required; shortlisted teams pitch live online.",
+      "teams": "1–2; undergraduate and postgraduate students across India",
+      "notes": "Cross-college teams allowed. The organizer has not announced the finale date.",
+      "addedDate": "2026-12-07",
+      "lastScanned": "2026-12-07",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
+    },
+    {
+      "id": "project-zero-2027-code-a-nova",
+      "title": "Project Zero 2027 — Code-A-Nova",
+      "slug": "project-zero-2027-code-a-nova",
+      "dates": "20–21 Feb 2027",
+      "deadline": "By end of 9 Jan 2027 IST",
+      "city": null,
+      "mode": "online",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://api.unstop.com/hackathons/project-zero-2027-international-36-hour-online-hackathon-from-zero-to-startup-code-a-nova-1846518",
+      "source": "Unstop",
+      "category": "Open Innovation",
+      "tags": [
+        "AI",
+        "SaaS",
+        "Product",
+        "Student"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "description": "A 36-hour international online sprint to develop a working prototype in a track of your choice.",
+      "teams": "1–4; engineering students, other students and builders welcome",
+      "notes": "Unstop lists the cutoff as midnight at the start of 10 Jan IST. The event does not provide startup funding or guaranteed incubation.",
+      "addedDate": "2026-12-07",
+      "lastScanned": "2026-12-07",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
+    },
+    {
+      "id": "webathon-3-0-mhssce-mumbai",
+      "title": "Webathon 3.0 — MHSSCE, Mumbai",
+      "slug": "webathon-3-0-mhssce-mumbai",
+      "dates": "Online evaluation 2 Jan; Mumbai finale 21 Jan 2027",
+      "deadline": "18 Dec 2026, 11:59 PM IST",
+      "city": "Mumbai",
+      "mode": "hybrid",
+      "fee": "₹400 per team + applicable taxes",
+      "prize": "₹50,000 cash total",
+      "link": "https://api.unstop.com/hackathons/webathon-30-mh-saboo-siddik-college-of-engineering-1842576",
+      "source": "Unstop",
+      "category": "Open Innovation",
+      "tags": [
+        "Student",
+        "Web",
+        "Prototype"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "description": "A national hackathon run by the college’s ACM chapter, with an online presentation round and an in-person jury finale in Byculla.",
+      "teams": "Exactly 4; undergraduate and diploma students; cross-college teams allowed",
+      "notes": "Shortlist announced 5 Jan. Shortlisted teams must attend and pitch in person.",
+      "addedDate": "2026-12-07",
+      "lastScanned": "2026-12-07",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
     }
   ]
 }
