@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-07",
-  "count": 373,
+  "count": 374,
   "events": [
     {
       "id": "innerve-11-0-ait-pune",
@@ -10340,6 +10340,32 @@
       "banner": null,
       "bannerSource": "placeholder",
       "bannerFit": "cover"
+    },
+    {
+      "id": "circuitbreak-2026-software-hackathon",
+      "title": "Circuitbreak 2026: Software Hackathon",
+      "slug": "circuitbreak-2026-software-hackathon",
+      "dates": "8 Dec 2026 – 9 Dec 2026",
+      "deadline": "Ends 9 Dec 2026",
+      "city": "Bengaluru",
+      "mode": "offline",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://circuitbreak-2026.devpost.com/",
+      "source": "Devpost",
+      "category": "New — auto-update",
+      "tags": [],
+      "bestFit": false,
+      "verified": false,
+      "status": "unconfirmed",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "Circuitbreak 2026 Software Hackathon is GEAR's intra-school coding challenge for Grades 5-8. Over Monday and Tuesday, teams of two or three choose one purposeful theme and build a working project in a dedicated classroom, then submit it on Devpost for judging by five computer mentors. Themes Game...",
+      "teams": null,
+      "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
+      "addedDate": "2026-12-07",
+      "lastScanned": "2026-12-07"
     }
   ]
 }
