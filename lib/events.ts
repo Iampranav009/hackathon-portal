@@ -52,23 +52,26 @@ const MONTHS: Record<string, number> = {
   jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
 };
 
-/**
- * Closing soon = an open event whose deadline is within 30 days after the
- * last scan (LAST_SCANNED is the reference, so the rule stays correct as
- * the year turns — the old version was a hardcoded Nov/Dec 2026 regex).
- * Deadlines with no parseable day fall back to a month mention in the
- * scan window (Nov/Dec 2026, Jan 2027).
- */
+/** Return an exact, unambiguous day for a catalog deadline. */
+export function registrationDeadlineDay(e: PortalEvent): number | null {
+  const dates = Array.from((e.deadline || "").matchAll(/\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20\d{2})\b/gi));
+  if (dates.length !== 1 || /(?:by|before|deadline|registration|apply|submit)/i.test(e.deadline || "") === false && /[–—]|\bto\b|\d\s*-\s*\d/.test(e.deadline || "")) return null;
+  const [, day, month, year] = dates[0];
+  const index = MONTHS[month.toLowerCase().slice(0, 3)];
+  const t = Date.UTC(Number(year), index, Number(day));
+  return new Date(t).getUTCMonth() === index ? t : null;
+}
+
+const scanDay = Date.parse(`${LAST_SCANNED}T00:00:00Z`);
+
+export function hasPassedRegistrationDeadline(e: PortalEvent): boolean {
+  const day = registrationDeadlineDay(e);
+  return day !== null && day < scanDay;
+}
+
 export function isClosingSoon(e: PortalEvent): boolean {
-  if (e.status !== "open" || !e.deadline) return false;
-  const ref = new Date(`${LAST_SCANNED}T00:00:00`);
-  const m = e.deadline.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(20\d\d)/i);
-  if (m) {
-    const d = new Date(Number(m[3]), MONTHS[m[2].toLowerCase()], Number(m[1]));
-    const days = Math.round((d.getTime() - ref.getTime()) / 86400000);
-    return days >= -1 && days <= 30;
-  }
-  return /(Nov|Dec)\s+2026|Jan\s+2027/.test(e.deadline);
+  const day = registrationDeadlineDay(e);
+  return e.status === "open" && day !== null && day >= scanDay && day - scanDay <= 30 * 86400000;
 }
 
 /**

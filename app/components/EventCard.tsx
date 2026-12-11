@@ -1,4 +1,5 @@
 import { AlertTriangle, ArrowUpRight, BadgeCheck, Calendar, Globe, MapPin, ShieldAlert, Trophy } from "lucide-react";
+import Link from "next/link";
 import type { PortalEvent } from "../../lib/events";
 
 function Chip({ children, tone = "stone" }: { children: React.ReactNode; tone?: "stone" | "teal" | "green" }) {
@@ -16,7 +17,7 @@ function Chip({ children, tone = "stone" }: { children: React.ReactNode; tone?: 
 
 function Cover({ e }: { e: PortalEvent }) {
   return (
-    <div className="relative aspect-[16/9] w-full overflow-hidden bg-neutral-900">
+    <div className="relative aspect-[16/9] w-full overflow-hidden portal-cover">
       {e.banner ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -74,7 +75,7 @@ function Cover({ e }: { e: PortalEvent }) {
 export function EventCard({ e, typeLabel }: { e: PortalEvent; typeLabel?: string }) {
   const isDead = e.status === "closed" || e.status === "ended";
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition hover:shadow-md">
+    <article className="flex flex-col overflow-hidden portal-event-card rounded-2xl border transition-shadow">
       <Cover e={e} />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +84,7 @@ export function EventCard({ e, typeLabel }: { e: PortalEvent; typeLabel?: string
               {typeLabel}
             </span>
           )}
-          <h3 className="text-lg font-bold leading-snug text-neutral-900">{e.title}</h3>
+          <h3 className="text-lg font-bold leading-snug text-neutral-900"><Link prefetch={false} href={`/events/${encodeURIComponent(e.slug)}`} className="hover:text-blue-800 hover:underline">{e.title}</Link></h3>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Chip>
@@ -117,7 +118,7 @@ export function EventCard({ e, typeLabel }: { e: PortalEvent; typeLabel?: string
         )}
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-neutral-100 pt-4">
           <div className="text-sm">
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Deadline</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Deadline</span>
             <span className="font-bold text-neutral-900">{e.deadline || "TBA"}</span>
           </div>
           {e.verified ? (
@@ -139,9 +140,9 @@ export function EventCard({ e, typeLabel }: { e: PortalEvent; typeLabel?: string
             href={e.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 py-3 text-center text-sm font-bold text-white hover:bg-teal-800"
+            className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-3 text-center text-sm font-bold text-white hover:bg-blue-800"
           >
-            Apply <ArrowUpRight className="h-4 w-4" />
+            Apply on organiser site <ArrowUpRight className="h-4 w-4" />
           </a>
         ) : (
           <span className="mt-4 block rounded-xl bg-neutral-100 px-4 py-3 text-center text-sm font-semibold text-neutral-500">

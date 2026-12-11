@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Bookmark, CalendarDays, Heart, Home, Info, Menu, Star, Users, X, Zap } from "lucide-react";
 import { LAST_SCANNED } from "../../lib/events";
@@ -42,18 +43,18 @@ const MENU_ITEMS: { href: string; label: string; key: NavKey; Icon: typeof Star 
 export function SiteHeader({ current }: { current?: NavKey }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-        <a href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
+    <header className="portal-glass sticky top-0 z-40 border-b">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-5">
+        <a href="/" className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white">
             <Zap className="h-5 w-5" />
           </span>
           <span className="leading-tight">
-            <span className="block text-base font-extrabold tracking-tight text-neutral-900">Hackathon Portal</span>
-            <span className="block text-[11px] font-medium text-neutral-500">For engineering students · India</span>
+            <span className="block text-sm font-extrabold tracking-tight text-neutral-900 sm:text-base">Hackathon Portal</span>
+            <span className="hidden text-[11px] font-medium text-neutral-600 min-[375px]:block">For engineering students · India</span>
           </span>
         </a>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {DESKTOP_NAV.map((n) => (
             <a
               key={n.href}
@@ -61,7 +62,7 @@ export function SiteHeader({ current }: { current?: NavKey }) {
               aria-current={current === n.key ? "page" : undefined}
               className={`rounded-full px-3 py-2 text-sm font-semibold ${
                 current === n.key
-                  ? "bg-teal-700 text-white"
+                  ? "bg-blue-700 text-white"
                   : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
               }`}
             >
@@ -70,8 +71,8 @@ export function SiteHeader({ current }: { current?: NavKey }) {
           ))}
         </nav>
         {/* Last-scanned badge is visible on mobile too — it is a trust signal, not decoration. */}
-        <span className="rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-800">
-          Updated {LAST_SCANNED}
+        <span className="shrink-0 rounded-full bg-blue-50 px-2 py-1.5 text-[10px] font-semibold text-blue-900 sm:px-3 sm:text-xs">
+          <span className="hidden sm:inline">Updated </span>{LAST_SCANNED}
         </span>
         {/* Hamburger menu — mobile only. Must Attend, Planner, Sources, Saved. */}
         <button
@@ -79,13 +80,14 @@ export function SiteHeader({ current }: { current?: NavKey }) {
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-100 md:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-100 lg:hidden"
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {menuOpen && (
-        <nav className="border-t border-neutral-200 bg-white px-5 py-2 md:hidden" aria-label="More">
+        <nav className="border-t border-neutral-200 bg-white px-5 py-2 lg:hidden" aria-label="More">
+          <Link href="/events" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100"><CalendarDays className="h-5 w-5 text-neutral-500" /> Event directory</Link>
           {MENU_ITEMS.map(({ href, label, key, Icon }) => (
             <a
               key={label}
@@ -120,7 +122,7 @@ export function MobileNav({ current }: { current?: NavKey }) {
   ];
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="portal-glass fixed bottom-0 left-0 right-0 z-40 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Primary"
     >
       <div className="grid grid-cols-4 text-center">
@@ -130,7 +132,7 @@ export function MobileNav({ current }: { current?: NavKey }) {
             href={href}
             aria-current={current === key ? "page" : undefined}
             className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${
-              current === key ? "text-teal-700" : "text-neutral-600"
+              current === key ? "text-blue-800" : "text-neutral-600"
             }`}
           >
             <Icon className="h-5 w-5" />
@@ -144,7 +146,7 @@ export function MobileNav({ current }: { current?: NavKey }) {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t border-neutral-200 pt-6 pb-6 text-center">
+    <footer className="mt-12 border-t border-slate-200 pt-6 pb-6 text-center">
       <p className="text-sm font-bold text-neutral-900">Pick it here. Apply yourself.</p>
       <p className="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-neutral-500">
         Last scanned {LAST_SCANNED} · Dated snapshot, refreshed by a daily scan — this page does not fetch live
