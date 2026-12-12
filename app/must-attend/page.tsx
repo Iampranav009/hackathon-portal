@@ -32,8 +32,8 @@ function FilterChip({
       aria-pressed={active}
       className={`rounded-full border px-4 py-2 text-sm font-bold ${
         active
-          ? "border-teal-700 bg-teal-700 text-white"
-          : "border-neutral-300 bg-white text-neutral-700 hover:border-teal-700"
+          ? "border-blue-700 bg-blue-700 text-white"
+          : "border-neutral-300 bg-white text-neutral-700 hover:border-blue-700"
       }`}
     >
       {children}
@@ -74,23 +74,23 @@ export default function MustAttend() {
   const closingSoonCommunity = closingSoon.filter(({ kind }) => kind === "Community").length;
 
   return (
-    <div className="min-h-screen bg-neutral-100 pb-20 text-neutral-900 md:pb-0">
+    <div className="portal-shell min-h-screen portal-with-nav">
       <SiteHeader current="must-attend" />
 
       <main className="mx-auto max-w-6xl px-5">
         {/* Hero */}
-        <section className="mt-6 overflow-hidden rounded-3xl bg-teal-700 p-6 text-white sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-100">Shortlisted for Pranav — not every event, only the ones worth it</p>
+        <section className="portal-feature mt-6 overflow-hidden rounded-3xl p-6 sm:p-10">
+          <p className="portal-kicker">Shortlisted for Pranav — not every event, only the ones worth it</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Must Attend</h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-teal-100 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
             The events a 3rd-year BE CSE student from Yavatmal, building with Next.js / React / TypeScript / Python and AI / GenAI agents,
             should actually register for or visit — instead of scrolling through all 400+ listings.
           </p>
           <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{all.length} must-attend events</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{mustAttendHackathons.length} hackathons</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{mustAttendCommunity.length} community events</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{closingSoon.length} closing soon</span>
+            <span className="rounded-full border border-white bg-white/75 px-3 py-1.5 text-blue-900">{all.length} must-attend events</span>
+            <span className="rounded-full border border-white bg-white/75 px-3 py-1.5 text-blue-900">{mustAttendHackathons.length} hackathons</span>
+            <span className="rounded-full border border-white bg-white/75 px-3 py-1.5 text-blue-900">{mustAttendCommunity.length} community events</span>
+            <span className="rounded-full border border-white bg-white/75 px-3 py-1.5 text-blue-900">{closingSoon.length} closing soon</span>
           </div>
         </section>
 

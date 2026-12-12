@@ -1,29 +1,30 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, BadgeCheck, Heart, MapPin, ShieldAlert, Star } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, BadgeCheck, MapPin, Search, SlidersHorizontal, Users, ShieldAlert, Star, X } from "lucide-react";
 import {
   COMMUNITY_CITIES,
   LAST_SCANNED,
   communityEvents,
   hackathonEvents,
   isClosingSoon,
-  mustAttendEvents,
   watchlistItems,
 } from "../lib/events";
+import Link from "next/link";
+import { isAiEvent, isFreeEntry, isPaidEntry, searchHackathons } from "../lib/event-search";
+import { SwipePreview } from "./components/SwipePreview";
 import { EventCard } from "./components/EventCard";
 import { MobileNav, SiteFooter, SiteHeader } from "./components/SiteChrome";
 
 const CITIES = ["Bengaluru", "Pune", "Mumbai", "Delhi", "Chennai", "Hyderabad", "Kolkata", "Nagpur", "Online"];
 
-const selectCls =
-  "rounded-full border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900";
+const RESULT_BATCH = 24;
+const selectCls = "portal-filter";
 const toggleCls = (active: boolean) =>
-  `rounded-full border px-3 py-2 text-sm font-semibold ${
-    active ? "border-teal-700 bg-teal-700 text-white" : "border-neutral-300 bg-white text-neutral-700 hover:border-teal-700"
-  }`;
+  `portal-filter portal-toggle ${active ? "portal-toggle-active" : ""}`;
 
 export default function Home() {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("");
   const [fee, setFee] = useState("");
@@ -36,28 +37,30 @@ export default function Home() {
   const [forYou, setForYou] = useState(false);
   const [communityCity, setCommunityCity] = useState("All");
   const [showAllClosing, setShowAllClosing] = useState(false);
+  const [resultLimit, setResultLimit] = useState(RESULT_BATCH);
 
   // No default filter: every filter starts empty/off, so All events show by default.
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return hackathonEvents.filter((e) => {
-      if (q && ![e.title, e.description, e.dates, e.city, e.deadline, e.category, ...(e.tags || [])].join(" ").toLowerCase().includes(q)) return false;
-      if (theme === "ai" && !/ai|genai|agent|ml/i.test([e.title, e.category, ...(e.tags || [])].join(" "))) return false;
-      if (fee === "free" && e.fee !== "Free") return false;
-      if (fee === "paid" && e.fee === "Free") return false;
+    const matching = hackathonEvents.filter((e) => {
+      if (theme === "ai" && !isAiEvent(e)) return false;
+      if (fee === "free" && !isFreeEntry(e)) return false;
+      if (fee === "paid" && !isPaidEntry(e)) return false;
       if (city && !(e.city || "").toLowerCase().includes(city.toLowerCase())) return false;
       if (mode && e.mode !== mode) return false;
       if (timing === "soon" && !isClosingSoon(e)) return false;
       if (timing === "dec" && !/Dec 2026/.test(`${e.dates} ${e.deadline}`)) return false;
       if (timing === "jan" && !/Jan 2027/.test(`${e.dates} ${e.deadline}`)) return false;
-      if (timing === "later" && !/Feb 2027|Mar 2027|Apr 2027/.test(`${e.dates} ${e.deadline}`)) return false;
-      if (freeOnly && e.fee !== "Free") return false;
-      if (aiOnly && !/ai|genai|agent/i.test([e.title, e.category, ...(e.tags || [])].join(" "))) return false;
+      if (timing === "later" && !/(?:Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 2027|20(?:2[89]|[3-9][0-9])/.test(`${e.dates} ${e.deadline}`)) return false;
+      if (freeOnly && !isFreeEntry(e)) return false;
+      if (aiOnly && !isAiEvent(e)) return false;
       if (soonOnly && !isClosingSoon(e)) return false;
-      if (forYou && !e.bestFit && !/ai|agent/i.test(e.category)) return false;
+      if (forYou && !e.bestFit && !isAiEvent(e)) return false;
       return true;
     });
+    return searchHackathons(matching, query);
   }, [query, theme, fee, city, mode, timing, freeOnly, aiOnly, soonOnly, forYou]);
+
+  useEffect(() => setResultLimit(RESULT_BATCH), [filtered]);
 
   const closingSoon = useMemo(() => hackathonEvents.filter(isClosingSoon), []);
   const communityFiltered = useMemo(
@@ -75,100 +78,70 @@ export default function Home() {
     []
   );
 
+  const clearFilters = () => {
+    setQuery("");
+    setTheme("");
+    setFee("");
+    setCity("");
+    setMode("");
+    setTiming("");
+    setFreeOnly(false);
+    setAiOnly(false);
+    setSoonOnly(false);
+    setForYou(false);
+  };
+  const filterCount = [theme, fee, city, mode, timing].filter(Boolean).length;
+  const hasFilters = Boolean(query || theme || fee || city || mode || timing || freeOnly || aiOnly || soonOnly || forYou);
+
   return (
-    <div className="min-h-screen bg-neutral-100 pb-20 text-neutral-900 md:pb-0">
+    <div className="portal-shell min-h-screen portal-with-nav">
       <SiteHeader current="home" />
 
-      <main id="home" className="mx-auto max-w-6xl px-5">
-        {/* Hero — solid teal, no gradient, same as Must Attend */}
-        <section className="mt-6 overflow-hidden rounded-3xl bg-teal-700 p-6 text-white sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-100">
-            Devfolio · Unstop · Hack2Skill · MLH · Devpost — in one place
-          </p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            Don&apos;t just attend one. Pick the right 4–5 and build for them.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-teal-100 sm:text-lg">
-            Hackathons and community events for engineering students — AI / GenAI agents, Next.js, React, TypeScript and Python.
-            <strong className="text-white"> Pick it here. Apply yourself.</strong> No auto-apply, ever.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">
-            <span className="rounded-full bg-white/15 px-3 py-1.5">{hackathonEvents.length} hackathons</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5">{communityEvents.length} community events</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5">{closingSoon.length} closing soon</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5">All events shown by default</span>
+      <main id="home" className="mx-auto max-w-6xl px-4 sm:px-5">
+        <section className="portal-hero" aria-labelledby="portal-heading">
+          <div className="portal-hero-copy">
+            <p className="portal-kicker">Hackathons across India</p>
+            <h1 id="portal-heading">Find your<br /> next <em>build.</em></h1>
+            <p className="portal-intro">Search by city, stack or prize. Swipe to save your favourite hackathons.</p>
+            <div className="portal-hero-actions">
+              <a href="#events" className="portal-button portal-button-primary">Explore <ArrowRight size={17} aria-hidden="true" /></a>
+              <Link href="/must-attend" className="portal-button portal-button-secondary"><Star size={16} aria-hidden="true" /> Must Attend</Link>
+            </div>
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href="/must-attend"
-              className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-extrabold text-teal-800 shadow-lg hover:bg-teal-50"
-            >
-              <Star className="h-4 w-4" /> Must Attend — {mustAttendEvents.length} shortlisted for you
-              <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
-              href="/swipe"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/60 px-5 py-3 text-sm font-extrabold text-white hover:bg-white/10"
-            >
-              <Heart className="h-4 w-4" /> Swipe hackathons — one card at a time
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-          <div className="mt-6">
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search hackathons — try 'Pune', 'AI agents', 'online', '₹1 lakh'…"
-              aria-label="Search hackathons"
-              className="w-full max-w-xl rounded-2xl border-0 bg-white px-5 py-3.5 text-base text-neutral-900 shadow-lg outline-none placeholder:text-neutral-400 focus:ring-4 focus:ring-teal-300"
-            />
-          </div>
+          <SwipePreview />
         </section>
 
-        {/* Trust strip — credibility up front, visible on mobile too */}
-        <section
-          aria-label="About this data"
-          className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 text-sm leading-relaxed text-neutral-600"
-        >
-          <p>
-            <strong className="text-neutral-900">Last scanned {LAST_SCANNED}.</strong> This is a dated snapshot,
-            refreshed by a daily scan — it does not fetch live listings when you open it.{" "}
-            {trust.verified} of {hackathonEvents.length} hackathons are verified against the organiser&apos;s page;{" "}
-            {trust.unconfirmed} are unconfirmed and {trust.closed} are closed; {trust.noLink} have no official link
-            captured. Unconfirmed entries are labelled, never presented as certain — always verify the deadline on the
-            official page before applying.
-          </p>
-        </section>
-
-        {/* January clash */}
-        <section className="mt-6 flex gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-5">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" />
-          <div>
-            <h2 className="font-bold text-neutral-900">January clash — plan around it</h2>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-              CMR Hackfest 8–9 Jan, Goa Buildathon 16–17 Jan, and Innerve 11.0 / Hackcelerate 29–30 Jan 2027 clash with
-              the hackathon being organised in January 2027. Pick 4–5 events, not all of them. HackKumbh 2026 Stage 1
-              PPT was due 20 Nov 2026.
-            </p>
-          </div>
-        </section>
+        <div className="portal-trust" aria-label="Listing snapshot">
+          <span><BadgeCheck size={16} aria-hidden="true" /> {trust.verified} verified hackathons</span>
+          <a href="#community"><Users size={16} aria-hidden="true" /> {communityEvents.length} community events</a>
+        </div>
 
         {/* Events */}
-        <section id="events" className="mt-12 scroll-mt-24">
+        <section id="events" className="mt-5 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">All hackathons</h2>
-              <p className="mt-1 text-sm text-neutral-500">
-                One filterable list. Nothing is filtered by default — &ldquo;For you&rdquo; is an optional manual filter.
-              </p>
+              <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">Explore hackathons</h2>
             </div>
-            <span className="text-sm font-semibold text-neutral-500">
-              Showing {filtered.length} of {hackathonEvents.length}
-            </span>
+            <Link href="/events" className="portal-text-link">Event directory <ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
 
-          <div className="sticky top-[57px] z-30 mt-5 rounded-2xl border border-neutral-200 bg-white/95 p-3 shadow-sm backdrop-blur">
-            <div className="flex flex-wrap gap-2">
+          <div className="portal-discovery">
+            <div className="portal-search">
+              <Search size={20} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="City, stack or prize"
+                aria-label="Search hackathons"
+              />
+              {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>}
+            </div>
+            <button className="portal-button portal-button-secondary" type="button"
+              aria-controls="more-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+              <SlidersHorizontal size={16} aria-hidden="true" /> Filters{filterCount > 0 && ` (${filterCount})`}
+            </button>
+            <div id="more-filters" className="portal-filters" hidden={!filtersOpen}>
               <select value={theme} onChange={(e) => setTheme(e.target.value)} className={selectCls} aria-label="Theme">
                 <option value="">All themes</option>
                 <option value="ai">AI / GenAI</option>
@@ -194,11 +167,13 @@ export default function Home() {
                 ))}
               </select>
               <select value={mode} onChange={(e) => setMode(e.target.value)} className={selectCls} aria-label="Mode">
-                <option value="">Online / offline / hybrid</option>
+                <option value="">All formats</option>
                 <option value="online">Online</option>
                 <option value="offline">Offline</option>
                 <option value="hybrid">Hybrid</option>
               </select>
+            </div>
+            <div className="portal-quick">
               <button onClick={() => setFreeOnly(!freeOnly)} aria-pressed={freeOnly} className={toggleCls(freeOnly)}>
                 Free only
               </button>
@@ -209,20 +184,32 @@ export default function Home() {
                 Closing soon
               </button>
               <button onClick={() => setForYou(!forYou)} aria-pressed={forYou} className={toggleCls(forYou)}>
-                For you (optional)
+                For you
               </button>
             </div>
           </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((e) => (
+          <div className="portal-result-line">
+            <p role="status" className="text-sm text-neutral-600"><strong className="text-neutral-900">{filtered.length}</strong> of {hackathonEvents.length} hackathons</p>
+            {hasFilters && <button type="button" onClick={clearFilters} className="portal-text-link">Reset filters</button>}
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.slice(0, resultLimit).map((e) => (
               <EventCard key={e.id} e={e} />
             ))}
           </div>
+          {filtered.length > resultLimit && (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onClick={() => setResultLimit((limit) => limit + RESULT_BATCH)} className="portal-button portal-button-secondary">
+                Show {Math.min(RESULT_BATCH, filtered.length - resultLimit)} more hackathons
+              </button>
+              <span className="text-sm text-neutral-600">Showing {resultLimit} of {filtered.length}</span>
+            </div>
+          )}
           {filtered.length === 0 && (
             <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-8 text-center">
               <p className="font-bold text-neutral-900">No events match those filters</p>
-              <p className="mt-1 text-sm text-neutral-500">Clear a filter to see all events again.</p>
+              <p className="mt-1 text-sm text-neutral-600">Try a different search, or reset the filters to start over.</p>
             </div>
           )}
         </section>
@@ -232,7 +219,7 @@ export default function Home() {
           <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
             Planner — what to do, in what order
           </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-600">
             Closing soon: open events with a deadline in the next 30 days. Deadlines change — always verify on the
             official page before applying.
           </p>
@@ -240,7 +227,7 @@ export default function Home() {
             {(showAllClosing ? closingSoon : closingSoon.slice(0, 12)).map((e, i) => (
               <li
                 key={e.id}
-                className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 text-sm"
+                className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white/85 p-4 text-sm"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white">
                   {i + 1}
@@ -261,7 +248,7 @@ export default function Home() {
               </li>
             ))}
             {closingSoon.length === 0 && (
-              <li className="text-sm text-neutral-500">Nothing closing in the next few days in this snapshot.</li>
+              <li className="text-sm text-neutral-600">No confirmed deadlines in the next 30 days in this snapshot.</li>
             )}
           </ol>
           {closingSoon.length > 12 && (
@@ -277,7 +264,7 @@ export default function Home() {
         {/* Community */}
         <section id="community" className="mt-14 scroll-mt-24">
           <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">Community events</h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-600">
             Meetups, pitch days, demo days and dev festivals — not hackathons — grouped by city.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -300,7 +287,7 @@ export default function Home() {
                 <div key={cityName}>
                   <h3 className="flex items-center gap-1.5 text-lg font-bold text-neutral-900">
                     <MapPin className="h-5 w-5 text-teal-700" /> {cityName}
-                    <span className="text-sm font-semibold text-neutral-500">({items.length})</span>
+                    <span className="text-sm font-semibold text-neutral-600">({items.length})</span>
                   </h3>
                   <div className="mt-3 grid gap-3 md:grid-cols-2">
                     {items.map((e) => (
@@ -337,7 +324,7 @@ export default function Home() {
                               View <ArrowRight className="h-4 w-4" />
                             </a>
                           ) : (
-                            <span className="text-neutral-500">No link captured — search the organiser page.</span>
+                            <span className="text-neutral-600">No link captured — search the organiser page.</span>
                           )}
                         </p>
                       </div>
@@ -354,7 +341,7 @@ export default function Home() {
           <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
             Watch-list — unconfirmed
           </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-600">
             Aggregator listings only. Details are not verified on organiser pages — check the official listing before
             planning anything.
           </p>
@@ -390,7 +377,7 @@ export default function Home() {
           </h2>
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-neutral-600">
             <p>
-              This portal is a dated snapshot, last scanned {LAST_SCANNED}. It does not fetch live listings when you
+              This portal is a dated snapshot, last scanned {LAST_SCANNED}. {trust.unconfirmed} hackathons are unconfirmed, {trust.closed} have closed or ended, and {trust.noLink} do not have an organiser link recorded. It does not fetch live listings when you
               open it — it is refreshed by a daily scan of Unstop, Devfolio, Hack2Skill, MLH (public listings only),
               Devpost and HackerEarth. Unstop / Devfolio / Hack2Skill are login- or JS-protected, so their new listings
               come from the daily scan, not from the automatic GitHub Action (see README and docs/ARCHITECTURE.md).

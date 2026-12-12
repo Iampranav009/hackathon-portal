@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Bookmark, CalendarDays, Heart, Home, Info, Menu, Star, Users, X, Zap } from "lucide-react";
 import { LAST_SCANNED } from "../../lib/events";
@@ -7,8 +8,6 @@ import { LAST_SCANNED } from "../../lib/events";
 /**
  * Shared site chrome — one header, one mobile bottom nav, one footer for
  * Home and Must Attend, so the pages read as one product.
- * Clean minimal theme: white, near-black text, one teal accent, lucide
- * icons only (no emoji).
  *
  * Navigation split (per Pranav, 24 Nov 2026):
  * - Mobile bottom nav (all pages EXCEPT Swipe, which stays full-screen
@@ -39,29 +38,30 @@ const MENU_ITEMS: { href: string; label: string; key: NavKey; Icon: typeof Star 
   { href: "/swipe#saved", label: "Saved", key: "swipe", Icon: Bookmark },
 ];
 
+const scanDate = new Date(LAST_SCANNED).toLocaleDateString("en-GB", {
+  day: "numeric", month: "short", timeZone: "UTC",
+});
+
 export function SiteHeader({ current }: { current?: NavKey }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-        <a href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-            <Zap className="h-5 w-5" />
+    <header className="portal-glass sticky top-0 z-40 border-b">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-3 py-2.5 sm:gap-4 sm:px-5">
+        <a href="/" className="flex shrink-0 items-center gap-1.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white">
+            <Zap className="h-5 w-5" fill="currentColor" />
           </span>
-          <span className="leading-tight">
-            <span className="block text-base font-extrabold tracking-tight text-neutral-900">Hackathon Portal</span>
-            <span className="block text-[11px] font-medium text-neutral-500">For engineering students · India</span>
-          </span>
+          <span className="text-[13px] font-bold tracking-tight min-[370px]:text-base sm:text-lg">Hackathon Portal</span>
         </a>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {DESKTOP_NAV.map((n) => (
             <a
               key={n.href}
               href={n.href}
               aria-current={current === n.key ? "page" : undefined}
-              className={`rounded-full px-3 py-2 text-sm font-semibold ${
+              className={`whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-semibold min-[1120px]:px-3 min-[1120px]:text-sm ${
                 current === n.key
-                  ? "bg-teal-700 text-white"
+                  ? "bg-blue-700 text-white"
                   : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
               }`}
             >
@@ -70,22 +70,23 @@ export function SiteHeader({ current }: { current?: NavKey }) {
           ))}
         </nav>
         {/* Last-scanned badge is visible on mobile too — it is a trust signal, not decoration. */}
-        <span className="rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-800">
-          Updated {LAST_SCANNED}
-        </span>
+        <a href="/#sources" className="portal-updated">
+          <span className="hidden min-[420px]:inline">Updated </span><time dateTime={LAST_SCANNED} aria-label={`Last scanned ${LAST_SCANNED}`}>{scanDate}</time>
+        </a>
         {/* Hamburger menu — mobile only. Must Attend, Planner, Sources, Saved. */}
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-100 md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-100 lg:hidden"
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {menuOpen && (
-        <nav className="border-t border-neutral-200 bg-white px-5 py-2 md:hidden" aria-label="More">
+        <nav className="border-t border-neutral-200 bg-white px-5 py-2 lg:hidden" aria-label="More">
+          <Link href="/events" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100"><CalendarDays className="h-5 w-5 text-neutral-500" /> Event directory</Link>
           {MENU_ITEMS.map(({ href, label, key, Icon }) => (
             <a
               key={label}
@@ -93,7 +94,7 @@ export function SiteHeader({ current }: { current?: NavKey }) {
               onClick={() => setMenuOpen(false)}
               aria-current={current === key ? "page" : undefined}
               className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${
-                current === key ? "bg-teal-50 text-teal-700" : "text-neutral-700 hover:bg-neutral-100"
+                current === key ? "bg-blue-50 text-blue-700" : "text-neutral-700 hover:bg-neutral-100"
               }`}
             >
               <Icon className="h-5 w-5 text-neutral-500" />
@@ -120,7 +121,7 @@ export function MobileNav({ current }: { current?: NavKey }) {
   ];
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="portal-glass portal-nav fixed z-40 lg:hidden"
       aria-label="Primary"
     >
       <div className="grid grid-cols-4 text-center">
@@ -130,7 +131,7 @@ export function MobileNav({ current }: { current?: NavKey }) {
             href={href}
             aria-current={current === key ? "page" : undefined}
             className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${
-              current === key ? "text-teal-700" : "text-neutral-600"
+              current === key ? "text-blue-800" : "text-neutral-600"
             }`}
           >
             <Icon className="h-5 w-5" />
@@ -144,7 +145,7 @@ export function MobileNav({ current }: { current?: NavKey }) {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t border-neutral-200 pt-6 pb-6 text-center">
+    <footer className="mt-12 border-t border-slate-200 pt-6 pb-6 text-center">
       <p className="text-sm font-bold text-neutral-900">Pick it here. Apply yourself.</p>
       <p className="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-neutral-500">
         Last scanned {LAST_SCANNED} · Dated snapshot, refreshed by a daily scan — this page does not fetch live
