@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-12",
-  "count": 389,
+  "count": 390,
   "events": [
     {
       "id": "cryptic-hunt-prometeo-7-0-iit-jodhpur",
@@ -10835,6 +10835,32 @@
       "banner": "/banners/category-online.webp",
       "bannerSource": "placeholder",
       "bannerFit": "cover"
+    },
+    {
+      "id": "u-tec-hackathon-gamma",
+      "title": "U-Tec Hackathon Gamma",
+      "slug": "u-tec-hackathon-gamma",
+      "dates": "17 Dec 2026 – 18 Dec 2026",
+      "deadline": "Ends 18 Dec 2026",
+      "city": "Bharatpur",
+      "mode": "offline",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://u-tec-hackathon-gamma.devpost.com/",
+      "source": "Devpost",
+      "category": "New — auto-update",
+      "tags": [],
+      "bestFit": false,
+      "verified": false,
+      "status": "unconfirmed",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "U-TEC Hackathon Gamma (γ) is a 36-hour innovation challenge bringing together creative minds, developers, and problem-solvers to build impactful solutions for real-world challenges. Hosted by United Tech Club, it provides a platform to collaborate, innovate, compete, and turn ideas into reality, ...",
+      "teams": null,
+      "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
+      "addedDate": "2026-12-12",
+      "lastScanned": "2026-12-12"
     }
   ]
 }
