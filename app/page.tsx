@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BadgeCheck, Heart, MapPin, Search, ShieldAlert, Star, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin, Search, SlidersHorizontal, Users, ShieldAlert, Star, X } from "lucide-react";
 import {
   COMMUNITY_CITIES,
   LAST_SCANNED,
@@ -12,6 +12,7 @@ import {
 } from "../lib/events";
 import Link from "next/link";
 import { isAiEvent, isFreeEntry, isPaidEntry, searchHackathons } from "../lib/event-search";
+import { SwipePreview } from "./components/SwipePreview";
 import { EventCard } from "./components/EventCard";
 import { MobileNav, SiteFooter, SiteHeader } from "./components/SiteChrome";
 
@@ -23,6 +24,7 @@ const toggleCls = (active: boolean) =>
   `portal-filter portal-toggle ${active ? "portal-toggle-active" : ""}`;
 
 export default function Home() {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("");
   const [fee, setFee] = useState("");
@@ -88,67 +90,58 @@ export default function Home() {
     setSoonOnly(false);
     setForYou(false);
   };
+  const filterCount = [theme, fee, city, mode, timing].filter(Boolean).length;
   const hasFilters = Boolean(query || theme || fee || city || mode || timing || freeOnly || aiOnly || soonOnly || forYou);
 
   return (
-    <div className="portal-shell min-h-screen pb-24 md:pb-0">
+    <div className="portal-shell min-h-screen portal-with-nav">
       <SiteHeader current="home" />
 
-      <main id="home" className="mx-auto max-w-6xl px-5">
+      <main id="home" className="mx-auto max-w-6xl px-4 sm:px-5">
         <section className="portal-hero" aria-labelledby="portal-heading">
           <div className="portal-hero-copy">
-            <p className="portal-kicker"><span /> THE HACKATHON FINDER</p>
-            <h1 id="portal-heading">Find your<br className="hidden sm:block" /> next <em>build.</em></h1>
-            <p className="portal-intro">Discover hackathons and developer events in India. Search by city, tech stack or prize, or swipe to find something unexpected.</p>
+            <p className="portal-kicker">Hackathons across India</p>
+            <h1 id="portal-heading">Find your<br /> next <em>build.</em></h1>
+            <p className="portal-intro">Search by city, stack or prize. Swipe to save your favourite hackathons.</p>
             <div className="portal-hero-actions">
-              <a href="#events" className="portal-button portal-button-primary">Explore hackathons <ArrowRight size={17} aria-hidden="true" /></a>
+              <a href="#events" className="portal-button portal-button-primary">Explore <ArrowRight size={17} aria-hidden="true" /></a>
               <Link href="/must-attend" className="portal-button portal-button-secondary"><Star size={16} aria-hidden="true" /> Must Attend</Link>
             </div>
           </div>
-          <Link href="/swipe" className="portal-deck-teaser" aria-label="Open Swipe mode">
-            <div className="portal-deck-glow" aria-hidden="true" />
-            <div className="portal-deck-back portal-deck-back-one" aria-hidden="true" />
-            <div className="portal-deck-back portal-deck-back-two" aria-hidden="true" />
-            <div className="portal-deck-face">
-              <span className="portal-deck-name"><span className="portal-deck-glyph"><Heart size={17} aria-hidden="true" /></span> THE SWIPE DECK</span>
-              <span className="portal-deck-heading">One card.<br />One possibility.</span>
-              <span className="portal-deck-hint">Skip, save, or apply.</span>
-              <span className="portal-deck-link">Try Swipe mode <ArrowRight size={15} aria-hidden="true" /></span>
-            </div>
-          </Link>
+          <SwipePreview />
         </section>
 
         <div className="portal-trust" aria-label="Listing snapshot">
           <span><BadgeCheck size={16} aria-hidden="true" /> {trust.verified} verified hackathons</span>
-          <span>{communityEvents.length} community events</span>
-          <a href="#sources">Last scanned {LAST_SCANNED}</a>
+          <a href="#community"><Users size={16} aria-hidden="true" /> {communityEvents.length} community events</a>
         </div>
 
         {/* Events */}
-        <section id="events" className="mt-12 scroll-mt-24">
+        <section id="events" className="mt-5 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">Explore hackathons</h2>
-              <p className="mt-1 text-sm text-neutral-500">
-                Browse everything or narrow it down to what fits.
-              </p>
             </div>
             <Link href="/events" className="portal-text-link">Event directory <ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
 
           <div className="portal-discovery">
-            <label className="portal-search">
+            <div className="portal-search">
               <Search size={20} aria-hidden="true" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Try Pune, free online, or AI agents"
+                placeholder="City, stack or prize"
                 aria-label="Search hackathons"
               />
               {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>}
-            </label>
-            <div className="portal-filters">
+            </div>
+            <button className="portal-button portal-button-secondary" type="button"
+              aria-controls="more-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+              <SlidersHorizontal size={16} aria-hidden="true" /> Filters{filterCount > 0 && ` (${filterCount})`}
+            </button>
+            <div id="more-filters" className="portal-filters" hidden={!filtersOpen}>
               <select value={theme} onChange={(e) => setTheme(e.target.value)} className={selectCls} aria-label="Theme">
                 <option value="">All themes</option>
                 <option value="ai">AI / GenAI</option>
@@ -174,11 +167,13 @@ export default function Home() {
                 ))}
               </select>
               <select value={mode} onChange={(e) => setMode(e.target.value)} className={selectCls} aria-label="Mode">
-                <option value="">Online / offline / hybrid</option>
+                <option value="">All formats</option>
                 <option value="online">Online</option>
                 <option value="offline">Offline</option>
                 <option value="hybrid">Hybrid</option>
               </select>
+            </div>
+            <div className="portal-quick">
               <button onClick={() => setFreeOnly(!freeOnly)} aria-pressed={freeOnly} className={toggleCls(freeOnly)}>
                 Free only
               </button>
@@ -189,7 +184,7 @@ export default function Home() {
                 Closing soon
               </button>
               <button onClick={() => setForYou(!forYou)} aria-pressed={forYou} className={toggleCls(forYou)}>
-                For you (optional)
+                For you
               </button>
             </div>
           </div>
@@ -208,13 +203,13 @@ export default function Home() {
               <button type="button" onClick={() => setResultLimit((limit) => limit + RESULT_BATCH)} className="portal-button portal-button-secondary">
                 Show {Math.min(RESULT_BATCH, filtered.length - resultLimit)} more hackathons
               </button>
-              <span className="text-sm text-neutral-500">Showing {resultLimit} of {filtered.length}</span>
+              <span className="text-sm text-neutral-600">Showing {resultLimit} of {filtered.length}</span>
             </div>
           )}
           {filtered.length === 0 && (
             <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-8 text-center">
               <p className="font-bold text-neutral-900">No events match those filters</p>
-              <p className="mt-1 text-sm text-neutral-500">Try a different search, or reset the filters to start over.</p>
+              <p className="mt-1 text-sm text-neutral-600">Try a different search, or reset the filters to start over.</p>
             </div>
           )}
         </section>
@@ -224,7 +219,7 @@ export default function Home() {
           <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
             Planner — what to do, in what order
           </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-600">
             Closing soon: open events with a deadline in the next 30 days. Deadlines change — always verify on the
             official page before applying.
           </p>
@@ -253,7 +248,7 @@ export default function Home() {
               </li>
             ))}
             {closingSoon.length === 0 && (
-              <li className="text-sm text-neutral-500">No confirmed deadlines in the next 30 days in this snapshot.</li>
+              <li className="text-sm text-neutral-600">No confirmed deadlines in the next 30 days in this snapshot.</li>
             )}
           </ol>
           {closingSoon.length > 12 && (
@@ -269,7 +264,7 @@ export default function Home() {
         {/* Community */}
         <section id="community" className="mt-14 scroll-mt-24">
           <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">Community events</h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-600">
             Meetups, pitch days, demo days and dev festivals — not hackathons — grouped by city.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -292,7 +287,7 @@ export default function Home() {
                 <div key={cityName}>
                   <h3 className="flex items-center gap-1.5 text-lg font-bold text-neutral-900">
                     <MapPin className="h-5 w-5 text-teal-700" /> {cityName}
-                    <span className="text-sm font-semibold text-neutral-500">({items.length})</span>
+                    <span className="text-sm font-semibold text-neutral-600">({items.length})</span>
                   </h3>
                   <div className="mt-3 grid gap-3 md:grid-cols-2">
                     {items.map((e) => (
@@ -329,7 +324,7 @@ export default function Home() {
                               View <ArrowRight className="h-4 w-4" />
                             </a>
                           ) : (
-                            <span className="text-neutral-500">No link captured — search the organiser page.</span>
+                            <span className="text-neutral-600">No link captured — search the organiser page.</span>
                           )}
                         </p>
                       </div>
@@ -346,7 +341,7 @@ export default function Home() {
           <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
             Watch-list — unconfirmed
           </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-600">
             Aggregator listings only. Details are not verified on organiser pages — check the official listing before
             planning anything.
           </p>

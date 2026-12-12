@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -83,7 +83,7 @@ export default function Swipe() {
   const [leaving, setLeaving] = useState<"" | "left" | "right" | "up">("");
   const actionPending = useRef(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cardRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLElement | null>(null);
   // Drag state lives in a ref, not React state: pointermove/up must read the
   // *latest* position, not the value captured by the render that created the
   // handler (the old code read stale `drag` state in onPointerUp, so a fast
@@ -173,15 +173,15 @@ export default function Swipe() {
     setCollectionIndex((index) => Math.min(index, Math.max(visible.length - 1, 0)));
   }, [visible.length]);
 
-  const decide = (action: Action, e: PortalEvent) => {
+  const decide = useCallback((action: Action, e: PortalEvent) => {
     if (action === "save") setSaved((s) => (s.includes(e.id) ? s : [...s, e.id]));
     if (action === "skip") setSkipped((s) => (s.includes(e.id) ? s : [...s, e.id]));
     if (action === "apply" || action === "applied") setApplied((s) => (s.includes(e.id) ? s : [...s, e.id]));
     setHistory((h) => [...h, { id: e.id, action }]);
     setDrag({ x: 0, y: 0, active: false });
-  };
+  }, []);
 
-  const swipe = (action: Action) => {
+  const swipe = useCallback((action: Action) => {
     if (!current || actionPending.current) return;
     if (action === "apply" && (!current.link || current.status !== "open")) {
       setDrag({ x: 0, y: 0, active: false });
@@ -211,7 +211,7 @@ export default function Swipe() {
       setLeaving("");
       actionPending.current = false;
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
-  };
+  }, [current, saved, applied, showSaved, showApplied, decide]);
 
   const undo = () => {
     const last = history[history.length - 1];
@@ -343,14 +343,18 @@ export default function Swipe() {
         return;
       }
       const { x, y } = d;
-      const width = el.offsetWidth || 320;
+      const threshold = Math.min(80, (el.offsetWidth || 320) * 0.25);
+      // A small sideways wobble on an upward swipe must not save or skip.
+      if (d.locked === "up") {
+        if (y < -threshold && Math.abs(y) > Math.abs(x)) swipe("apply");
+        else setDrag({ x: 0, y: 0, active: false });
+        return;
+      }
       // Complete the swipe at 80px, or 25% of the card width, or on a
       // fast flick (velocity > 0.5 px/ms) — a short sharp flick counts.
-      const threshold = Math.min(80, width * 0.25);
       const fling = Math.abs(d.velocityX) > 0.5;
       if (x > threshold || (fling && d.velocityX > 0)) swipe("save"); // right = select/save
       else if (x < -threshold || (fling && d.velocityX < 0)) swipe("skip"); // left = reject/skip
-      else if (y < -threshold && Math.abs(y) > Math.abs(x)) swipe("apply"); // up = apply
       else setDrag({ x: 0, y: 0, active: false });
     };
 
@@ -376,17 +380,19 @@ export default function Swipe() {
       el.removeEventListener("pointerup", finish);
       el.removeEventListener("pointercancel", onCancel);
     };
-  }, [current, mounted, showSaved, showApplied, saved, applied]);
+  }, [current, mounted, showSaved, showApplied, swipe]);
 
   const rotation = drag.x / 18;
-  const overlay = drag.x > 40 ? "save" : drag.x < -40 ? "skip" : drag.y < -40 ? "apply" : null;
+  const overlay = dragRef.current.locked === "up"
+    ? drag.y < -40 ? "apply" : null
+    : drag.x > 40 ? "save" : drag.x < -40 ? "skip" : null;
   const cardStyle: React.CSSProperties =
     leaving === "right"
-      ? { transform: "translate(120vw, 20px) rotate(24deg)", transition: "transform 0.22s ease-in", opacity: 0 }
+      ? { transform: "translate(120vw, 20px) rotate(24deg)", transition: "transform 0.22s ease-in" }
       : leaving === "left"
-        ? { transform: "translate(-120vw, 20px) rotate(-24deg)", transition: "transform 0.22s ease-in", opacity: 0 }
+        ? { transform: "translate(-120vw, 20px) rotate(-24deg)", transition: "transform 0.22s ease-in" }
         : leaving === "up"
-          ? { transform: "translate(0, -110vh) rotate(0deg)", transition: "transform 0.22s ease-in", opacity: 0 }
+          ? { transform: "translate(0, -110vh) rotate(0deg)", transition: "transform 0.22s ease-in" }
           : drag.active
             ? { transform: `translate(${drag.x}px, ${drag.y}px) rotate(${rotation}deg)` }
             : { transform: "translate(0, 0) rotate(0deg)", transition: "transform 0.18s ease-out" };
@@ -395,6 +401,7 @@ export default function Swipe() {
 
   return (
     <div className="portal-swipe flex h-dvh flex-col overflow-hidden [padding-bottom:env(safe-area-inset-bottom)]">
+      <h1 className="sr-only">Swipe to discover events</h1>
       {/* Desktop header only — mobile gets no header, just the toggle below. */}
       <header className="portal-glass hidden border-b md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
@@ -412,7 +419,7 @@ export default function Swipe() {
       {/* Top: ONLY the Hackathons / Community Events toggle */}
       <div className="relative shrink-0 px-11 pt-2">
         <Link href="/" aria-label="Back to home" className="portal-glass absolute left-2 top-2 grid h-10 w-10 place-items-center rounded-full border text-blue-800 md:hidden"><Home size={18} aria-hidden="true" /></Link>
-        <div className="portal-glass mx-auto flex w-fit items-center rounded-full border p-1" role="group" aria-label="Deck type">
+        <div className="portal-switch portal-glass mx-auto flex w-fit items-center rounded-full border p-1" role="group" aria-label="Deck type">
           <Button
             variant={deckType === "hackathons" ? "default" : "ghost"}
             size="sm"
@@ -429,7 +436,7 @@ export default function Swipe() {
             aria-pressed={deckType === "community"}
             className="rounded-full"
           >
-            Community Events
+            Community<span className="hidden min-[400px]:inline"> Events</span>
           </Button>
         </div>
       </div>
@@ -448,7 +455,7 @@ export default function Swipe() {
         <Toggle pressed={showApplied} onPressedChange={(v) => { setShowApplied(v); if (v) setShowSaved(false); }} aria-label="Show applied">
           <Check className="h-3.5 w-3.5" /> Applied
         </Toggle>
-        <Button variant="ghost" size="icon" onClick={undo} disabled={history.length === 0} aria-label="Undo last swipe" className="ml-auto h-8 w-8 shrink-0 rounded-full">
+        <Button variant="ghost" size="icon" onClick={undo} disabled={history.length === 0} aria-label="Undo last swipe" className="ml-auto h-11 w-11 shrink-0 rounded-full text-blue-800">
           <Undo2 className="h-4 w-4" />
         </Button>
       </div>
@@ -474,12 +481,13 @@ export default function Swipe() {
           </div>
         ) : (
           <>
-            <div
-              ref={cardRef}
-              className="portal-swipe-stack relative isolate min-h-0 flex-1 select-none [touch-action:pan-y]"
-              style={cardStyle}
-            >
-              <article className="portal-swipe-card flex h-full touch-pan-y flex-col overflow-hidden">
+            <div className="portal-swipe-stack relative isolate min-h-0 flex-1" data-single={savedView || visible.length < 2}>
+              <article
+                key={current.id}
+                ref={cardRef}
+                style={cardStyle}
+                className="portal-swipe-card flex h-full select-none touch-pan-y flex-col overflow-hidden"
+              >
                 <div className="portal-swipe-banner relative w-full shrink-0 touch-none overflow-hidden bg-slate-100">
                   {current.banner ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -494,37 +502,27 @@ export default function Swipe() {
                       <span className="text-xl font-bold">{current.title}</span>
                     </div>
                   )}
-                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                  <div className="absolute inset-x-3 top-3 flex flex-wrap gap-1.5">
                     <Badge variant="dark">{current.category}</Badge>
                     {isMustAttend(current) && <Badge>Must Attend</Badge>}
                     {isClosingSoon(current) && <Badge variant="dark">Closing soon</Badge>}
+                    {current.status === "unconfirmed" && <Badge variant="outline">Unconfirmed</Badge>}
                   </div>
-                  {current.status === "unconfirmed" && (
-                    <Badge variant="outline" className="absolute right-3 top-3">Unconfirmed</Badge>
-                  )}
-                  {overlay === "save" && (
-                    <span className="absolute left-4 top-16 rotate-[-12deg] rounded-lg border-4 border-teal-700 px-3 py-1 text-2xl font-bold uppercase tracking-widest text-teal-700">Save</span>
-                  )}
-                  {overlay === "skip" && (
-                    <span className="absolute right-4 top-16 rotate-[12deg] rounded-lg border-4 border-neutral-900 px-3 py-1 text-2xl font-bold uppercase tracking-widest text-neutral-900">Skip</span>
-                  )}
-                  {overlay === "apply" && (
-                    <span className="absolute left-1/2 top-16 -translate-x-1/2 rounded-lg border-4 border-teal-700 px-3 py-1 text-2xl font-bold uppercase tracking-widest text-teal-700">Apply</span>
-                  )}
+                  {overlay && <span aria-hidden="true" className="portal-decision" data-action={overlay}>{overlay}</span>}
                 </div>
 
-                <div data-scroll className="relative flex min-h-0 flex-1 touch-pan-y flex-col overflow-y-auto p-3 sm:p-4">
-                  <h2 className="text-xl font-bold leading-tight tracking-tight">{current.title}</h2>
+                <div data-scroll tabIndex={0} aria-label="Event information" role="region" className="relative flex min-h-0 flex-1 touch-pan-y focus-visible:outline-offset-[-3px] flex-col overflow-y-auto p-3 sm:p-4">
+                  <h2 aria-live="polite" className="text-2xl font-bold leading-tight tracking-tight">{current.title}</h2>
                   {current.status !== "open" && <span className="mt-1 self-start rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">Registration {current.status === "closed" ? "closed" : current.status === "ended" ? "ended" : "unconfirmed"}</span>}
-                  <Link prefetch={false} href={`/events/${encodeURIComponent(current.slug)}`} className="portal-text-link mt-1 self-start">Event details <ArrowUpRight size={14} aria-hidden="true" /></Link>
+                  <Link prefetch={false} href={`/events/${encodeURIComponent(current.slug)}`} className="portal-text-link min-h-10 self-start">Event details <ArrowUpRight size={14} aria-hidden="true" /></Link>
 
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm">
-                    <div className="flex items-center gap-2"><Calendar className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate">{current.dates || "Dates TBA"}</span></div>
-                    <div className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate">{current.city || current.mode || "—"}</span></div>
-                    <div className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate font-semibold text-teal-700">{current.deadline || "TBA"}</span></div>
-                    <div className="flex items-center gap-2"><Ticket className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate">{current.fee || "Fee TBA"}</span></div>
+                  <dl className="portal-facts">
+                    <div><dt><Calendar size={16} aria-hidden="true" /><span className="sr-only">Dates</span></dt><dd>{current.dates || "Dates TBA"}</dd></div>
+                    <div><dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Location</span></dt><dd>{current.city || current.mode || "—"}</dd></div>
+                    <div className="portal-deadline"><dt><Clock size={16} aria-hidden="true" /><span className="sr-only">Registration deadline</span></dt><dd><span aria-hidden="true">Deadline · </span>{current.deadline || "TBA"}</dd></div>
+                    <div><dt><Ticket size={16} aria-hidden="true" /><span className="sr-only">Fee</span></dt><dd>{current.fee || "Fee TBA"}</dd></div>
                     {current.prize && (
-                      <div className="col-span-2 flex items-center gap-2"><Trophy className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate font-bold">{current.prize}</span></div>
+                      <div><dt><Trophy size={16} aria-hidden="true" /><span className="sr-only">Prizes</span></dt><dd>{current.prize}</dd></div>
                     )}
                   </dl>
 
@@ -564,7 +562,7 @@ export default function Swipe() {
               </article>
             </div>
 
-            <div className="portal-swipe-actions flex shrink-0 flex-wrap items-center justify-center gap-2 pt-4">
+            <div className="portal-swipe-actions flex shrink-0 items-center justify-center gap-2">
               {!savedView && <Button type="button" variant="outline" onClick={() => swipe("skip")} aria-label="Skip" disabled={Boolean(leaving)} className="portal-swipe-control">
                 <X className="h-4 w-4" aria-hidden="true" /> Skip
               </Button>}
@@ -590,7 +588,7 @@ export default function Swipe() {
       {/* No bottom navigation on Swipe — full-screen deck, like Tinder. */}
 
       {toast && (
-        <p role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
+        <p role="status" className="pointer-events-none fixed top-24 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 text-center rounded-full bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
           {toast}
         </p>
       )}

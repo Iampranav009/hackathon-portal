@@ -74,7 +74,7 @@ export default function MustAttend() {
   const closingSoonCommunity = closingSoon.filter(({ kind }) => kind === "Community").length;
 
   return (
-    <div className="portal-shell min-h-screen pb-20 md:pb-0">
+    <div className="portal-shell min-h-screen portal-with-nav">
       <SiteHeader current="must-attend" />
 
       <main className="mx-auto max-w-6xl px-5">
