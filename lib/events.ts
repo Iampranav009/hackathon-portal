@@ -1,6 +1,7 @@
 import hackathons from "../data/events.json";
 import community from "../data/community.json";
 import watchlist from "../data/watchlist.json";
+import { isFreeEntry, isPaidEntry } from "./event-search";
 
 export type EventStatus = "open" | "closed" | "unconfirmed" | "ended";
 
@@ -52,23 +53,40 @@ const MONTHS: Record<string, number> = {
   jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
 };
 
+const DEADLINE_DATE = /\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20\d{2})\b/gi;
+
+/** Every valid "12 Dec 2026"-style day mentioned in a catalog deadline, as UTC midnights. */
+function deadlineDays(e: PortalEvent): number[] {
+  return Array.from((e.deadline || "").matchAll(DEADLINE_DATE)).flatMap(([, day, month, year]) => {
+    const index = MONTHS[month.toLowerCase().slice(0, 3)];
+    const t = Date.UTC(Number(year), index, Number(day));
+    return new Date(t).getUTCMonth() === index ? [t] : [];
+  });
+}
+
+/** Return an exact, unambiguous day for a catalog deadline. */
+export function registrationDeadlineDay(e: PortalEvent): number | null {
+  const dates = Array.from((e.deadline || "").matchAll(DEADLINE_DATE));
+  if (dates.length !== 1 || /(?:by|before|deadline|registration|apply|submit)/i.test(e.deadline || "") === false && /[–—]|\bto\b|\d\s*-\s*\d/.test(e.deadline || "")) return null;
+  return deadlineDays(e)[0] ?? null;
+}
+
+const scanDay = Date.parse(`${LAST_SCANNED}T00:00:00Z`);
+
+export function hasPassedRegistrationDeadline(e: PortalEvent): boolean {
+  const day = registrationDeadlineDay(e);
+  return day !== null && day < scanDay;
+}
+
 /**
- * Closing soon = an open event whose deadline is within 30 days after the
- * last scan (LAST_SCANNED is the reference, so the rule stays correct as
- * the year turns — the old version was a hardcoded Nov/Dec 2026 regex).
- * Deadlines with no parseable day fall back to a month mention in the
- * scan window (Nov/Dec 2026, Jan 2027).
+ * Closing soon = an open event whose deadline text names a day within 30 days
+ * after the last scan. Deadlines often list several dates ("Register by 20 Dec
+ * 2026; R1 due 21 Dec 2026"), so any listed day in that window counts. Hiding a
+ * card (hasPassedRegistrationDeadline) still needs one unambiguous day.
  */
 export function isClosingSoon(e: PortalEvent): boolean {
-  if (e.status !== "open" || !e.deadline) return false;
-  const ref = new Date(`${LAST_SCANNED}T00:00:00`);
-  const m = e.deadline.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(20\d\d)/i);
-  if (m) {
-    const d = new Date(Number(m[3]), MONTHS[m[2].toLowerCase()], Number(m[1]));
-    const days = Math.round((d.getTime() - ref.getTime()) / 86400000);
-    return days >= -1 && days <= 30;
-  }
-  return /(Nov|Dec)\s+2026|Jan\s+2027/.test(e.deadline);
+  if (e.status !== "open") return false;
+  return deadlineDays(e).some((day) => day >= scanDay && day - scanDay <= 30 * 86400000);
 }
 
 /**
@@ -112,15 +130,17 @@ export function isFreeOrLowCost(e: PortalEvent): boolean {
   return false;
 }
 
-/** Fee starts with "Free" (covers "Free", "Free entry", "Free · …"). */
+/**
+ * Free / Paid filters share the home page's strict rules (lib/event-search), so
+ * "Free (finalists pay ₹1,000/team)" or "Free (unconfirmed)" isn't shown as free
+ * on the swipe deck or Must Attend either. Unknown fees are neither Free nor Paid.
+ */
 export function isFreeEvent(e: PortalEvent): boolean {
-  return !!e.fee && /^free/i.test(e.fee.trim());
+  return isFreeEntry(e);
 }
 
-/** A stated paid fee: "Paid", or a ₹ / $ amount that is not free/low-cost. Unknown fees (null, "See listing", "Price TBC", "Unconfirmed", …) are neither Free nor Paid. */
 export function isPaidEvent(e: PortalEvent): boolean {
-  if (!e.fee || isFreeOrLowCost(e)) return false;
-  return /paid|₹|\$|expo/i.test(e.fee);
+  return isPaidEntry(e);
 }
 
 export function isMustAttend(e: PortalEvent): boolean {
