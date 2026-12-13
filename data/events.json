@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-13",
-  "count": 385,
+  "count": 386,
   "events": [
     {
       "id": "moss-inference-hackathon-pune",
@@ -10756,6 +10756,32 @@
       "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
       "addedDate": "2026-12-12",
       "lastScanned": "2026-12-12"
+    },
+    {
+      "id": "techfiesta-27",
+      "title": "TechFiesta'27",
+      "slug": "techfiesta-27",
+      "dates": "16 Dec 2026 – 20 Dec 2026",
+      "deadline": "Ends 20 Dec 2026",
+      "city": "India",
+      "mode": "online",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://techfiesta-27.devpost.com/",
+      "source": "Devpost",
+      "category": "New — auto-update",
+      "tags": [],
+      "bestFit": false,
+      "verified": false,
+      "status": "unconfirmed",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "Note: Devpost is used for promotional purposes only. All official registrations and project submissions must be completed exclusively through the TechFiesta website: https://techfiesta.pict.edu/ . About the Challenge Code. Create. Conquer. TechFiesta'27 is an international hackathon organized by ...",
+      "teams": null,
+      "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
+      "addedDate": "2026-12-13",
+      "lastScanned": "2026-12-13"
     }
   ]
 }
