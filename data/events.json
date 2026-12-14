@@ -1,6 +1,6 @@
 {
-  "lastScanned": "2026-12-14",
-  "count": 391,
+  "lastScanned": "2026-12-15",
+  "count": 392,
   "events": [
     {
       "id": "hack-on-line-2027",
@@ -10917,6 +10917,32 @@
       "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
       "addedDate": "2026-12-13",
       "lastScanned": "2026-12-13"
+    },
+    {
+      "id": "larpathon",
+      "title": "Larpathon",
+      "slug": "larpathon",
+      "dates": "22 Dec 2026 – 22 Dec 2026",
+      "deadline": "Ends 22 Dec 2026",
+      "city": "India",
+      "mode": "online",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://larpathon1.devpost.com/",
+      "source": "Devpost",
+      "category": "New — auto-update",
+      "tags": [],
+      "bestFit": false,
+      "verified": false,
+      "status": "unconfirmed",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "The More You LARP, The Less You LARP. Huss huss huss! Tired of LARPing as a AI builder while your GitHub stays empty? LARPATHON gives you 6 hours on Discord to drop the act, wire up real AI agents, and ship a working prototype from scratch on December 22, 2026. No pitch decks. No Canva slides. No...",
+      "teams": null,
+      "notes": "Added by the daily auto-update from Devpost's public listing — not yet manually verified. Verify date, eligibility and deadline on the event page before applying.",
+      "addedDate": "2026-12-15",
+      "lastScanned": "2026-12-15"
     }
   ]
 }
