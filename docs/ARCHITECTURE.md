@@ -77,7 +77,8 @@ read, not just the shortlist.
 
 `.github/workflows/daily-update.yml` runs daily at 03:00 UTC (08:30 IST)
 and runs `scripts/update-events.mjs`. That script fetches **public,
-no-login sources only** — currently the Devpost hackathons RSS feed —
+no-login sources only** — currently Devpost's public hackathons listing
+page (its embedded JSON-LD event list; Devpost has no hackathons RSS feed) —
 normalises new items into the same JSON schema, dedupes by title + link,
 and only *adds* new events. It never overwrites a manually verified field
 with a blank: existing entries are left completely untouched, and only the
@@ -131,8 +132,10 @@ so a future migration is a mechanical copy, not a redesign:
 `text` check (`open` / `closed` / `unconfirmed` / `ended`).
 
 Community events use the exact same schema, with `category = "Community"`
-and `city` in Bengaluru / Pune / Mumbai / Delhi/NCR / Chennai /
-Online/Other.
+and a free-text `city`. The Home page groups them with `communityGroup()`
+in `lib/events.ts` into Bengaluru / Pune / Mumbai / Delhi/NCR / Chennai /
+Hyderabad / Online/Other, so a city like "Delhi NCR (Gurugram)" is never
+hidden.
 
 ### Future Supabase migration path (when it is needed)
 

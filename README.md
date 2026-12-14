@@ -41,11 +41,12 @@ There is **no auto-apply** anywhere on this site. You pick an event here and app
 - **Search** — search by title, city, theme or prize ("Pune", "AI agents", "online", "₹1 lakh"…)
 - **Filters, with no default filter** — theme, fee, timing, city, online / offline / hybrid, Free only, AI / GenAI, Closing soon, and an optional "For you" filter. All events are shown by default; nothing is pre-selected.
 - **Closing-soon Planner** — open events ordered by deadline, so you know what to do first.
-- **Community events by city** — meetups, pitch days, demo days and dev festivals (not hackathons), grouped by Bengaluru, Pune, Mumbai, Delhi/NCR, Chennai and Online/Other.
+- **Community events by city** — meetups, pitch days, demo days and dev festivals (not hackathons), grouped by Bengaluru, Pune, Mumbai, Delhi/NCR, Chennai, Hyderabad and Online/Other (every event lands in a group, see `communityGroup` in `lib/events.ts`).
 - **Best-fit badges** — events matching an AI-agents / Next.js / React / TypeScript / Python, free-or-low-cost, student-eligible profile are starred.
 - **Real event covers** — 18 official organiser banners stored locally in `public/banners/`; every other card uses a category illustration, clearly labelled "Category illustration" vs "Official banner".
 - **January-clash alert** — flags when big January 2027 events clash with each other, so you can plan around them.
-- **Mobile-first, dark-mode friendly** — sticky header on desktop, bottom navigation on mobile.
+- **Neubrutalism design, mobile-first** — paper background, Space Grotesk, thick black outlines, flat primary colours, hard offset shadows and press-down buttons; sticky header on desktop, bottom navigation on mobile. Meets WCAG AA contrast (black text on every colour, white only on black) and respects reduced motion.
+- **Swipe** (`/swipe`) — one card at a time: right saves, left skips, up applies, with Saved and Applied views, undo and keyboard shortcuts (← → ↑, Z).
 - **Watch-list** — unconfirmed aggregator mentions, kept separate from verified events.
 
 ## Data sources
