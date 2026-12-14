@@ -1,15 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
-
-// Space Grotesk 400 / 700 (700 is its heaviest weight), self-hosted by
-// next/font so there is no layout shift and no request to Google at runtime.
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-  variable: "--font-space-grotesk",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hackathon-portal-lake.vercel.app"),
@@ -39,7 +29,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={spaceGrotesk.variable}>
+    <html lang="en">
+      <head>
+        {/* Space Grotesk is self-hosted (public/fonts, @font-face in globals.css),
+            so builds never depend on reaching Google Fonts. */}
+        <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="bg-nb-paper font-sans text-black">
         <a
           href="#main"
