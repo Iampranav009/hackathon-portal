@@ -99,6 +99,8 @@ export default function Swipe() {
   // saved card swiped right in the Saved view stayed on top for ever.
   const [passed, setPassed] = useState<string[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  // Hot-linked banners that failed to load fall back to the title cover.
+  const [brokenBanners, setBrokenBanners] = useState<string[]>([]);
   const [toast, setToast] = useState("");
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false });
   const [leaving, setLeaving] = useState<"" | "left" | "right" | "up">("");
@@ -524,12 +526,14 @@ export default function Swipe() {
                 aria-label={current.title}
               >
                 <div className="relative h-44 w-full shrink-0 touch-none overflow-hidden border-b-4 border-black bg-nb-blue">
-                  {current.banner ? (
+                  {current.banner && !brokenBanners.includes(current.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={current.banner}
                       alt={current.bannerSource === "official" ? `Official banner for ${current.title}` : `Category illustration for ${current.title}`}
                       draggable={false}
+                      referrerPolicy="no-referrer"
+                      onError={() => setBrokenBanners((b) => add(b, current.id))}
                       className={`h-full w-full ${current.bannerFit === "contain" ? "object-contain p-6" : "object-cover"}`}
                     />
                   ) : (

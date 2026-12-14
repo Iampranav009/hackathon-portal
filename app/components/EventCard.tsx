@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { AlertTriangle, ArrowUpRight, BadgeCheck, Calendar, Globe, MapPin, ShieldAlert, Trophy } from "lucide-react";
 import type { PortalEvent } from "../../lib/events";
 
@@ -14,14 +17,19 @@ function Chip({ children, tone = "white" }: { children: React.ReactNode; tone?: 
 }
 
 function Cover({ e }: { e: PortalEvent }) {
+  // Some banners are hot-linked from organiser CDNs; if one fails to load,
+  // fall back to the flat title cover instead of a broken-image icon.
+  const [broken, setBroken] = useState(false);
   return (
     <div className="relative aspect-[16/9] w-full overflow-hidden border-b-4 border-black bg-black">
-      {e.banner ? (
+      {e.banner && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={e.banner}
           alt={e.bannerSource === "official" ? `Official banner for ${e.title}` : `Category illustration for ${e.title}`}
           loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setBroken(true)}
           className={`h-full w-full ${e.bannerFit === "contain" ? "object-contain p-6" : "object-cover"}`}
         />
       ) : (

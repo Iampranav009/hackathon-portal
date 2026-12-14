@@ -45,7 +45,27 @@ export const hackathonEvents: PortalEvent[] = (hackathons as { events: PortalEve
 export const communityEvents: PortalEvent[] = (community as { events: PortalEvent[] }).events;
 export const watchlistItems: WatchlistItem[] = (watchlist as { events: WatchlistItem[] }).events;
 
-export const COMMUNITY_CITIES = ["Bengaluru", "Pune", "Mumbai", "Delhi/NCR", "Chennai", "Online/Other"] as const;
+export const COMMUNITY_CITIES = ["Bengaluru", "Pune", "Mumbai", "Delhi/NCR", "Chennai", "Hyderabad", "Online/Other"] as const;
+export type CommunityCity = (typeof COMMUNITY_CITIES)[number];
+
+/**
+ * Which Community city group an event belongs to. The data uses free-text
+ * cities ("Delhi NCR (Gurugram)", "Bangalore", "Kolkata/Other", "Pune ·
+ * Bengaluru · Delhi" …); matching the group names exactly used to hide
+ * about a third of community events from Home. The first city named wins;
+ * anything that is not one of the big groups goes to "Online/Other".
+ */
+export function communityGroup(e: Pick<PortalEvent, "city">): CommunityCity {
+  const first = (e.city || "").split(/[·,|]/)[0].toLowerCase();
+  if (/delhi|ncr|noida|gurugram|gurgaon|ghaziabad|faridabad/.test(first)) return "Delhi/NCR";
+  if (/bengaluru|bangalore/.test(first)) return "Bengaluru";
+  if (/pune/.test(first)) return "Pune";
+  if (/mumbai|navi mumbai|thane/.test(first)) return "Mumbai";
+  if (/chennai/.test(first)) return "Chennai";
+  if (/hyderabad|secunderabad/.test(first)) return "Hyderabad";
+  return "Online/Other";
+}
+
 
 const MONTHS: Record<string, number> = {
   jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,

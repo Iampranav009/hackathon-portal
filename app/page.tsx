@@ -20,8 +20,11 @@ import {
   COMMUNITY_CITIES,
   LAST_SCANNED,
   communityEvents,
+  communityGroup,
   hackathonEvents,
   isClosingSoon,
+  isFreeEvent,
+  isPaidEvent,
   mustAttendEvents,
   watchlistItems,
 } from "../lib/events";
@@ -77,15 +80,18 @@ export default function Home() {
     return hackathonEvents.filter((e) => {
       if (q && ![e.title, e.description, e.dates, e.city, e.deadline, e.category, e.fee, e.prize, ...(e.tags || [])].join(" ").toLowerCase().includes(q)) return false;
       if (theme === "ai" && !/ai|genai|agent|ml/i.test([e.title, e.category, ...(e.tags || [])].join(" "))) return false;
-      if (fee === "free" && e.fee !== "Free") return false;
-      if (fee === "paid" && e.fee === "Free") return false;
+      // "Free (Techsnap)", "Free entry"… count as free; unknown fees
+      // ("UNCONFIRMED", null) are neither free nor paid.
+      if (fee === "free" && !isFreeEvent(e)) return false;
+      if (fee === "paid" && !isPaidEvent(e)) return false;
       if (city && !(e.city || "").toLowerCase().includes(city.toLowerCase())) return false;
       if (mode && e.mode !== mode) return false;
       if (timing === "soon" && !isClosingSoon(e)) return false;
-      if (timing === "dec" && !/Dec 2026/.test(`${e.dates} ${e.deadline}`)) return false;
-      if (timing === "jan" && !/Jan 2027/.test(`${e.dates} ${e.deadline}`)) return false;
-      if (timing === "later" && !/Feb 2027|Mar 2027|Apr 2027/.test(`${e.dates} ${e.deadline}`)) return false;
-      if (freeOnly && e.fee !== "Free") return false;
+      const when = `${e.dates} ${e.deadline}`;
+      if (timing === "dec" && !/Dec[a-z]*\.?\s+2026/i.test(when)) return false;
+      if (timing === "jan" && !/Jan[a-z]*\.?\s+2027/i.test(when)) return false;
+      if (timing === "later" && !/(Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+2027/i.test(when)) return false;
+      if (freeOnly && !isFreeEvent(e)) return false;
       if (aiOnly && !/ai|genai|agent/i.test([e.title, e.category, ...(e.tags || [])].join(" "))) return false;
       if (soonOnly && !isClosingSoon(e)) return false;
       if (forYou && !e.bestFit && !/ai|agent/i.test(e.category)) return false;
@@ -109,7 +115,7 @@ export default function Home() {
 
   const closingSoon = useMemo(() => hackathonEvents.filter(isClosingSoon), []);
   const communityFiltered = useMemo(
-    () => (communityCity === "All" ? communityEvents : communityEvents.filter((e) => e.city === communityCity)),
+    () => (communityCity === "All" ? communityEvents : communityEvents.filter((e) => communityGroup(e) === communityCity)),
     [communityCity]
   );
   // Trust numbers, computed from the data — never typed by hand.
@@ -382,7 +388,7 @@ export default function Home() {
           </div>
           <div className="mt-8 space-y-10">
             {COMMUNITY_CITIES.filter((c) => communityCity === "All" || communityCity === c).map((cityName) => {
-              const items = communityFiltered.filter((e) => e.city === cityName);
+              const items = communityFiltered.filter((e) => communityGroup(e) === cityName);
               if (!items.length) return null;
               return (
                 <div key={cityName}>
@@ -408,8 +414,18 @@ export default function Home() {
                             </span>
                           )}
                         </p>
-                        <p className="mt-1.5 leading-relaxed text-neutral-800">{e.description || e.dates || ""}</p>
+                        {e.description && <p className="mt-1.5 leading-relaxed text-neutral-800">{e.description}</p>}
                         <p className="mt-3 flex flex-wrap items-center gap-2">
+                          {e.dates && (
+                            <span className="chip">
+                              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> {e.dates}
+                            </span>
+                          )}
+                          {e.city && e.city !== cityName && (
+                            <span className="chip bg-nb-blue">
+                              <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {e.city}
+                            </span>
+                          )}
                           {e.fee && <span className="chip bg-nb-paper">{e.fee}</span>}
                           {e.link ? (
                             <a
