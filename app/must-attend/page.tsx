@@ -10,7 +10,7 @@ import {
   mustAttendHackathons,
   type PortalEvent,
 } from "../../lib/events";
-import { Star } from "lucide-react";
+import { ArrowRight, Heart, Star } from "lucide-react";
 import { EventCard } from "../components/EventCard";
 import { MobileNav, SiteFooter, SiteHeader } from "../components/SiteChrome";
 
@@ -30,11 +30,8 @@ function FilterChip({
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-4 py-2 text-sm font-bold ${
-        active
-          ? "border-teal-700 bg-teal-700 text-white"
-          : "border-neutral-300 bg-white text-neutral-700 hover:border-teal-700"
-      }`}
+      type="button"
+      className="toggle"
     >
       {children}
     </button>
@@ -74,30 +71,40 @@ export default function MustAttend() {
   const closingSoonCommunity = closingSoon.filter(({ kind }) => kind === "Community").length;
 
   return (
-    <div className="min-h-screen bg-neutral-100 pb-20 text-neutral-900 md:pb-0">
+    <div className="min-h-screen pb-24 md:pb-0">
       <SiteHeader current="must-attend" />
 
-      <main className="mx-auto max-w-6xl px-5">
+      <main id="main" className="mx-auto max-w-6xl px-4 sm:px-5">
         {/* Hero */}
-        <section className="mt-6 overflow-hidden rounded-3xl bg-teal-700 p-6 text-white sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-100">Shortlisted for Pranav — not every event, only the ones worth it</p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Must Attend</h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-teal-100 sm:text-lg">
+        <section className="card card-blue mt-6 p-6 sm:mt-8 sm:p-10">
+          <p className="tag">Shortlisted for Pranav — not every event, only the ones worth it</p>
+          <h1 className="mt-5 flex max-w-2xl items-center gap-3 text-5xl leading-[1.02] sm:text-7xl">
+            <Star className="h-10 w-10 shrink-0 fill-nb-yellow sm:h-14 sm:w-14" strokeWidth={2.5} aria-hidden="true" /> Must Attend
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-black sm:text-lg">
             The events a 3rd-year BE CSE student from Yavatmal, building with Next.js / React / TypeScript / Python and AI / GenAI agents,
             should actually register for or visit — instead of scrolling through all 400+ listings.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{all.length} must-attend events</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{mustAttendHackathons.length} hackathons</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{mustAttendCommunity.length} community events</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{closingSoon.length} closing soon</span>
+          <ul className="mt-6 flex flex-wrap gap-2 text-sm font-bold" aria-label="At a glance">
+            <li className="border-[3px] border-black bg-nb-yellow px-3 py-1.5">{all.length} must-attend events</li>
+            <li className="border-[3px] border-black bg-white px-3 py-1.5">{mustAttendHackathons.length} hackathons</li>
+            <li className="border-[3px] border-black bg-nb-green px-3 py-1.5">{mustAttendCommunity.length} community events</li>
+            <li className="border-[3px] border-black bg-nb-red px-3 py-1.5">{closingSoon.length} closing soon</li>
+          </ul>
+          <div className="mt-7 flex flex-wrap gap-4">
+            <a href="/swipe" className="button text-sm">
+              <Heart className="h-4 w-4" aria-hidden="true" /> Swipe through them <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href="/#events" className="button button-white text-sm">
+              All hackathons <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
         </section>
 
         {/* Criteria */}
-        <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-          <h2 className="font-bold">How an event gets on this page</h2>
-          <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+        <section className="card card-white mt-8 p-5 sm:p-6">
+          <h2 className="text-xl font-bold">How an event gets on this page</h2>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-800">
             Every event here passes all three checks in <code>lib/events.ts</code> (<code>isMustAttend</code>). Nothing is hand-picked, and nothing is invented.
           </p>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed">
@@ -109,7 +116,7 @@ export default function MustAttend() {
               <strong>Reachable</strong> — online, or in Bengaluru, Pune, Mumbai, Delhi, Chennai, Nagpur, Amravati or Yavatmal.
             </li>
           </ol>
-          <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+          <p className="mt-4 border-t-[3px] border-black pt-3 text-xs leading-relaxed text-neutral-800">
             Caveats, kept honest: a null fee counts as &ldquo;unknown&rdquo;, not free, so an AI event with no fee recorded can only qualify via Best fit.
             An event whose city was never recorded (e.g. a hybrid event with no venue in the listing) cannot qualify on location either.
             Community events carry no deadline field in the data, so the &ldquo;closing soon&rdquo; count below is hackathons only — check each community event&apos;s own page for its date.
@@ -117,17 +124,20 @@ export default function MustAttend() {
         </section>
 
         {/* Filters */}
-        <section className="mt-8">
+        <section className="mt-14">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Must-attend events</h2>
-              <p className="mt-1 text-sm text-neutral-500">
+              <span className="tag">Shortlist</span>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Must-attend events</h2>
+              <p className="mt-2 text-sm text-neutral-800">
                 All {all.length} shown by default — no filter is pre-selected. Tap a chip to narrow down; Free and Hackathons (or any other pair) combine.
               </p>
             </div>
-            <span className="text-sm font-semibold text-neutral-500">Showing {filtered.length} of {all.length}</span>
+            <span className="border-[3px] border-black bg-white px-3 py-1 text-sm font-bold" aria-live="polite">
+              Showing {filtered.length} of {all.length}
+            </span>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Must-attend filters">
+          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Must-attend filters">
             <FilterChip active={fee === "" && type === ""} onClick={() => { setFee(""); setType(""); }}>
               All ({all.length})
             </FilterChip>
@@ -144,7 +154,7 @@ export default function MustAttend() {
               Community Events ({mustAttendCommunity.length})
             </FilterChip>
           </div>
-          <p className="mt-3 text-xs text-neutral-500">
+          <p className="mt-4 text-xs text-neutral-800">
             Closing soon among these: {closingSoonHackathons} hackathons
             {closingSoonCommunity > 0 ? `, ${closingSoonCommunity} community events` : " (community events have no deadline in the data, so they are not counted here)"}.
             Free = fee starts with &ldquo;Free&rdquo;; Paid = a stated paid fee. Events with an unknown fee appear under All only.
@@ -153,13 +163,13 @@ export default function MustAttend() {
 
         {/* Cards */}
         <section className="mt-6">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map(({ e, kind }) => (
               <EventCard key={`${kind}-${e.id}`} e={e} typeLabel={kind} />
             ))}
           </div>
           {filtered.length === 0 && (
-            <p className="mt-6 rounded-2xl border bg-white p-6 text-center text-neutral-500">
+            <p className="card card-white mt-6 text-center font-bold">
               No must-attend events match those filters. Tap All to see the full shortlist again.
             </p>
           )}

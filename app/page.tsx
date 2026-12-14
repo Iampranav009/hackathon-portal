@@ -1,7 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, BadgeCheck, Heart, MapPin, ShieldAlert, Star } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BadgeCheck,
+  CalendarDays,
+  Eye,
+  Heart,
+  Info,
+  MapPin,
+  RotateCcw,
+  Search,
+  ShieldAlert,
+  Star,
+  Users,
+} from "lucide-react";
 import {
   COMMUNITY_CITIES,
   LAST_SCANNED,
@@ -16,12 +30,32 @@ import { MobileNav, SiteFooter, SiteHeader } from "./components/SiteChrome";
 
 const CITIES = ["Bengaluru", "Pune", "Mumbai", "Delhi", "Chennai", "Hyderabad", "Kolkata", "Nagpur", "Online"];
 
-const selectCls =
-  "rounded-full border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900";
-const toggleCls = (active: boolean) =>
-  `rounded-full border px-3 py-2 text-sm font-semibold ${
-    active ? "border-teal-700 bg-teal-700 text-white" : "border-neutral-300 bg-white text-neutral-700 hover:border-teal-700"
-  }`;
+/** In-page sections, in page order — the "On this page" strip links to each. */
+const SECTIONS = [
+  { href: "#events", label: "All hackathons", Icon: CalendarDays, tone: "button-yellow" },
+  { href: "#planner", label: "Planner", Icon: Star, tone: "button-blue" },
+  { href: "#community", label: "Community", Icon: Users, tone: "button-green" },
+  { href: "#watchlist", label: "Watch-list", Icon: Eye, tone: "button-orange" },
+  { href: "#sources", label: "About", Icon: Info, tone: "button-white" },
+];
+
+function SectionHeading({
+  kicker,
+  title,
+  children,
+}: {
+  kicker: string;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div>
+      <span className="tag">{kicker}</span>
+      <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+      {children && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-neutral-800">{children}</p>}
+    </div>
+  );
+}
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -41,7 +75,7 @@ export default function Home() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return hackathonEvents.filter((e) => {
-      if (q && ![e.title, e.description, e.dates, e.city, e.deadline, e.category, ...(e.tags || [])].join(" ").toLowerCase().includes(q)) return false;
+      if (q && ![e.title, e.description, e.dates, e.city, e.deadline, e.category, e.fee, e.prize, ...(e.tags || [])].join(" ").toLowerCase().includes(q)) return false;
       if (theme === "ai" && !/ai|genai|agent|ml/i.test([e.title, e.category, ...(e.tags || [])].join(" "))) return false;
       if (fee === "free" && e.fee !== "Free") return false;
       if (fee === "paid" && e.fee === "Free") return false;
@@ -58,6 +92,20 @@ export default function Home() {
       return true;
     });
   }, [query, theme, fee, city, mode, timing, freeOnly, aiOnly, soonOnly, forYou]);
+
+  const anyFilter = !!(query || theme || fee || city || mode || timing || freeOnly || aiOnly || soonOnly || forYou);
+  const clearFilters = () => {
+    setQuery("");
+    setTheme("");
+    setFee("");
+    setCity("");
+    setMode("");
+    setTiming("");
+    setFreeOnly(false);
+    setAiOnly(false);
+    setSoonOnly(false);
+    setForYou(false);
+  };
 
   const closingSoon = useMemo(() => hackathonEvents.filter(isClosingSoon), []);
   const communityFiltered = useMemo(
@@ -76,62 +124,84 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-neutral-100 pb-20 text-neutral-900 md:pb-0">
+    <div className="min-h-screen pb-24 md:pb-0">
       <SiteHeader current="home" />
 
-      <main id="home" className="mx-auto max-w-6xl px-5">
-        {/* Hero — solid teal, no gradient, same as Must Attend */}
-        <section className="mt-6 overflow-hidden rounded-3xl bg-teal-700 p-6 text-white sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-100">
-            Devfolio · Unstop · Hack2Skill · MLH · Devpost — in one place
-          </p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            Don&apos;t just attend one. Pick the right 4–5 and build for them.
+      <main id="main" className="mx-auto max-w-6xl px-4 sm:px-5">
+        {/* Hero — what the portal is for, in one look. */}
+        <section className="card mt-6 p-6 sm:mt-8 sm:p-10" aria-labelledby="hero-title">
+          <p className="tag">Devfolio · Unstop · Hack2Skill · MLH · Devpost — in one place</p>
+          <h1 id="hero-title" className="mt-5 max-w-3xl text-4xl leading-[1.02] sm:text-6xl">
+            Don&apos;t just attend one. Pick the <span className="bg-white px-2 [box-decoration-break:clone]">right 4–5</span> and
+            build for them.
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-teal-100 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
             Hackathons and community events for engineering students — AI / GenAI agents, Next.js, React, TypeScript and Python.
-            <strong className="text-white"> Pick it here. Apply yourself.</strong> No auto-apply, ever.
+            <strong> Pick it here. Apply yourself.</strong> No auto-apply, ever.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2 text-sm font-bold">
-            <span className="rounded-full bg-white/15 px-3 py-1.5">{hackathonEvents.length} hackathons</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5">{communityEvents.length} community events</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5">{closingSoon.length} closing soon</span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5">All events shown by default</span>
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href="/must-attend"
-              className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-extrabold text-teal-800 shadow-lg hover:bg-teal-50"
-            >
-              <Star className="h-4 w-4" /> Must Attend — {mustAttendEvents.length} shortlisted for you
-              <ArrowRight className="h-4 w-4" />
+          <ul className="mt-6 flex flex-wrap gap-2 text-sm font-bold" aria-label="At a glance">
+            <li className="border-[3px] border-black bg-white px-3 py-1.5">{hackathonEvents.length} hackathons</li>
+            <li className="border-[3px] border-black bg-nb-blue px-3 py-1.5">{communityEvents.length} community events</li>
+            <li className="border-[3px] border-black bg-nb-red px-3 py-1.5">{closingSoon.length} closing soon</li>
+            <li className="border-[3px] border-black bg-nb-paper px-3 py-1.5">All events shown by default</li>
+          </ul>
+          <div className="mt-7 flex flex-wrap gap-4">
+            <a href="/must-attend" className="button text-sm">
+              <Star className="h-4 w-4" aria-hidden="true" /> Must Attend — {mustAttendEvents.length} shortlisted for you
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <a
-              href="/swipe"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/60 px-5 py-3 text-sm font-extrabold text-white hover:bg-white/10"
-            >
-              <Heart className="h-4 w-4" /> Swipe hackathons — one card at a time
-              <ArrowRight className="h-4 w-4" />
+            <a href="/swipe" className="button button-white text-sm">
+              <Heart className="h-4 w-4" aria-hidden="true" /> Swipe hackathons — one card at a time
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
-          <div className="mt-6">
+          <form
+            role="search"
+            className="mt-7 flex max-w-xl"
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              document.getElementById("events")?.scrollIntoView();
+            }}
+          >
+            <label htmlFor="hero-search" className="sr-only">
+              Search hackathons
+            </label>
             <input
+              id="hero-search"
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search hackathons — try 'Pune', 'AI agents', 'online', '₹1 lakh'…"
-              aria-label="Search hackathons"
-              className="w-full max-w-xl rounded-2xl border-0 bg-white px-5 py-3.5 text-base text-neutral-900 shadow-lg outline-none placeholder:text-neutral-400 focus:ring-4 focus:ring-teal-300"
+              placeholder="Try 'Pune', 'AI agents', 'online', '₹1 lakh'…"
+              className="input min-w-0 flex-1 px-4 text-sm sm:text-base"
             />
-          </div>
+            <button type="submit" className="button -ml-1 shrink-0 px-4" aria-label="Show matching hackathons">
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </form>
         </section>
 
         {/* Trust strip — credibility up front, visible on mobile too */}
-        <section
-          aria-label="About this data"
-          className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 text-sm leading-relaxed text-neutral-600"
-        >
-          <p>
-            <strong className="text-neutral-900">Last scanned {LAST_SCANNED}.</strong> This is a dated snapshot,
+        <section aria-label="About this data" className="card card-white mt-8 p-5 sm:p-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <p className="border-[3px] border-black bg-nb-green p-3">
+              <span className="block text-3xl font-bold">{trust.verified}</span>
+              <span className="text-xs font-bold uppercase">verified</span>
+            </p>
+            <p className="border-[3px] border-black bg-nb-orange p-3">
+              <span className="block text-3xl font-bold">{trust.unconfirmed}</span>
+              <span className="text-xs font-bold uppercase">unconfirmed</span>
+            </p>
+            <p className="border-[3px] border-black bg-nb-red p-3">
+              <span className="block text-3xl font-bold">{trust.closed}</span>
+              <span className="text-xs font-bold uppercase">closed</span>
+            </p>
+            <p className="border-[3px] border-black bg-nb-blue p-3">
+              <span className="block text-3xl font-bold">{trust.noLink}</span>
+              <span className="text-xs font-bold uppercase">no official link</span>
+            </p>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-neutral-800">
+            <strong className="text-black">Last scanned {LAST_SCANNED}.</strong> This is a dated snapshot,
             refreshed by a daily scan — it does not fetch live listings when you open it.{" "}
             {trust.verified} of {hackathonEvents.length} hackathons are verified against the organiser&apos;s page;{" "}
             {trust.unconfirmed} are unconfirmed and {trust.closed} are closed; {trust.noLink} have no official link
@@ -140,12 +210,27 @@ export default function Home() {
           </p>
         </section>
 
+        {/* On this page — every section one tap away */}
+        <nav aria-label="On this page" className="mt-8">
+          <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 pr-6 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {SECTIONS.map(({ href, label, Icon, tone }) => (
+              <li key={href} className="shrink-0">
+                <a href={href} className={`button ${tone} h-10 border-[3px] px-3 text-sm`}>
+                  <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         {/* January clash */}
-        <section className="mt-6 flex gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-5">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" />
+        <section className="card card-orange mt-6 flex gap-3 p-5" aria-labelledby="clash-title">
+          <AlertTriangle className="h-6 w-6 shrink-0" aria-hidden="true" />
           <div>
-            <h2 className="font-bold text-neutral-900">January clash — plan around it</h2>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            <h2 id="clash-title" className="text-lg font-bold">
+              January clash — plan around it
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed">
               CMR Hackfest 8–9 Jan, Goa Buildathon 16–17 Jan, and Innerve 11.0 / Hackcelerate 29–30 Jan 2027 clash with
               the hackathon being organised in January 2027. Pick 4–5 events, not all of them. HackKumbh 2026 Stage 1
               PPT was due 20 Nov 2026.
@@ -154,38 +239,36 @@ export default function Home() {
         </section>
 
         {/* Events */}
-        <section id="events" className="mt-12 scroll-mt-24">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">All hackathons</h2>
-              <p className="mt-1 text-sm text-neutral-500">
-                One filterable list. Nothing is filtered by default — &ldquo;For you&rdquo; is an optional manual filter.
-              </p>
-            </div>
-            <span className="text-sm font-semibold text-neutral-500">
+        <section id="events" className="mt-16 scroll-mt-24">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <SectionHeading kicker="Browse" title="All hackathons">
+              One filterable list. Nothing is filtered by default — &ldquo;For you&rdquo; is an optional manual filter.
+            </SectionHeading>
+            <span className="border-[3px] border-black bg-white px-3 py-1 text-sm font-bold" aria-live="polite">
               Showing {filtered.length} of {hackathonEvents.length}
             </span>
           </div>
 
-          <div className="sticky top-[57px] z-30 mt-5 rounded-2xl border border-neutral-200 bg-white/95 p-3 shadow-sm backdrop-blur">
-            <div className="flex flex-wrap gap-2">
-              <select value={theme} onChange={(e) => setTheme(e.target.value)} className={selectCls} aria-label="Theme">
+          <div className="sticky top-[68px] z-30 mt-6 border-4 border-black bg-white p-3 shadow-nb">
+            {/* Phones: one scrollable row, so the sticky bar never covers the list. */}
+            <div className="no-scrollbar -m-1 flex gap-2 overflow-x-auto p-1 pb-2 pr-2 md:flex-wrap md:overflow-visible">
+              <select value={theme} onChange={(e) => setTheme(e.target.value)} className="select shrink-0" aria-label="Theme">
                 <option value="">All themes</option>
                 <option value="ai">AI / GenAI</option>
               </select>
-              <select value={fee} onChange={(e) => setFee(e.target.value)} className={selectCls} aria-label="Fee">
+              <select value={fee} onChange={(e) => setFee(e.target.value)} className="select shrink-0" aria-label="Fee">
                 <option value="">Any fee</option>
                 <option value="free">Free only</option>
                 <option value="paid">Paid entry</option>
               </select>
-              <select value={timing} onChange={(e) => setTiming(e.target.value)} className={selectCls} aria-label="Timing">
+              <select value={timing} onChange={(e) => setTiming(e.target.value)} className="select shrink-0" aria-label="Timing">
                 <option value="">Any date</option>
                 <option value="soon">Closing soon</option>
                 <option value="dec">December 2026</option>
                 <option value="jan">January 2027</option>
                 <option value="later">Feb 2027 onwards</option>
               </select>
-              <select value={city} onChange={(e) => setCity(e.target.value)} className={selectCls} aria-label="City">
+              <select value={city} onChange={(e) => setCity(e.target.value)} className="select shrink-0" aria-label="City">
                 <option value="">All cities</option>
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -193,56 +276,58 @@ export default function Home() {
                   </option>
                 ))}
               </select>
-              <select value={mode} onChange={(e) => setMode(e.target.value)} className={selectCls} aria-label="Mode">
+              <select value={mode} onChange={(e) => setMode(e.target.value)} className="select shrink-0" aria-label="Mode">
                 <option value="">Online / offline / hybrid</option>
                 <option value="online">Online</option>
                 <option value="offline">Offline</option>
                 <option value="hybrid">Hybrid</option>
               </select>
-              <button onClick={() => setFreeOnly(!freeOnly)} aria-pressed={freeOnly} className={toggleCls(freeOnly)}>
+              <button type="button" onClick={() => setFreeOnly(!freeOnly)} aria-pressed={freeOnly} className="toggle shrink-0">
                 Free only
               </button>
-              <button onClick={() => setAiOnly(!aiOnly)} aria-pressed={aiOnly} className={toggleCls(aiOnly)}>
+              <button type="button" onClick={() => setAiOnly(!aiOnly)} aria-pressed={aiOnly} className="toggle shrink-0">
                 AI / GenAI
               </button>
-              <button onClick={() => setSoonOnly(!soonOnly)} aria-pressed={soonOnly} className={toggleCls(soonOnly)}>
+              <button type="button" onClick={() => setSoonOnly(!soonOnly)} aria-pressed={soonOnly} className="toggle shrink-0">
                 Closing soon
               </button>
-              <button onClick={() => setForYou(!forYou)} aria-pressed={forYou} className={toggleCls(forYou)}>
+              <button type="button" onClick={() => setForYou(!forYou)} aria-pressed={forYou} className="toggle shrink-0">
                 For you (optional)
               </button>
+              {anyFilter && (
+                <button type="button" onClick={clearFilters} className="toggle shrink-0 !bg-nb-red">
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" /> Clear
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((e) => (
               <EventCard key={e.id} e={e} />
             ))}
           </div>
           {filtered.length === 0 && (
-            <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-8 text-center">
-              <p className="font-bold text-neutral-900">No events match those filters</p>
-              <p className="mt-1 text-sm text-neutral-500">Clear a filter to see all events again.</p>
+            <div className="card card-white mt-8 text-center">
+              <p className="text-lg font-bold">No events match those filters</p>
+              <p className="mt-1 text-sm text-neutral-800">Clear a filter to see all events again.</p>
+              <button type="button" onClick={clearFilters} className="button button-yellow mt-4 text-sm">
+                <RotateCcw className="h-4 w-4" aria-hidden="true" /> Clear all filters
+              </button>
             </div>
           )}
         </section>
 
         {/* Planner */}
-        <section id="planner" className="mt-14 scroll-mt-24">
-          <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
-            Planner — what to do, in what order
-          </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+        <section id="planner" className="mt-20 scroll-mt-24">
+          <SectionHeading kicker="Plan" title="Planner — what to do, in what order">
             Closing soon: open events with a deadline in the next 30 days. Deadlines change — always verify on the
             official page before applying.
-          </p>
-          <ol className="mt-5 space-y-2">
+          </SectionHeading>
+          <ol className="mt-6 space-y-3">
             {(showAllClosing ? closingSoon : closingSoon.slice(0, 12)).map((e, i) => (
-              <li
-                key={e.id}
-                className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-4 text-sm"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-extrabold text-white">
+              <li key={e.id} className="box flex items-center gap-3 p-3 text-sm sm:p-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center border-[3px] border-black bg-nb-yellow text-sm font-bold">
                   {i + 1}
                 </span>
                 <span className="flex-1">
@@ -250,24 +335,27 @@ export default function Home() {
                 </span>
                 {e.link && (
                   <a
-                    className="inline-flex shrink-0 items-center gap-1 font-bold text-teal-700"
+                    className="button h-9 shrink-0 border-[3px] px-3 text-xs"
                     href={e.link}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Apply to ${e.title} (opens in a new tab)`}
                   >
-                    Apply <ArrowRight className="h-4 w-4" />
+                    Apply <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                 )}
               </li>
             ))}
             {closingSoon.length === 0 && (
-              <li className="text-sm text-neutral-500">Nothing closing in the next few days in this snapshot.</li>
+              <li className="text-sm text-neutral-800">Nothing closing in the next few days in this snapshot.</li>
             )}
           </ol>
           {closingSoon.length > 12 && (
             <button
+              type="button"
               onClick={() => setShowAllClosing(!showAllClosing)}
-              className="mt-4 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:border-teal-700"
+              aria-expanded={showAllClosing}
+              className="button button-white mt-5 text-sm"
             >
               {showAllClosing ? "Show fewer" : `Show all ${closingSoon.length} closing soon`}
             </button>
@@ -275,69 +363,66 @@ export default function Home() {
         </section>
 
         {/* Community */}
-        <section id="community" className="mt-14 scroll-mt-24">
-          <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">Community events</h2>
-          <p className="mt-1 text-sm text-neutral-500">
+        <section id="community" className="mt-20 scroll-mt-24">
+          <SectionHeading kicker="Meet" title="Community events">
             Meetups, pitch days, demo days and dev festivals — not hackathons — grouped by city.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          </SectionHeading>
+          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter community events by city">
             {["All", ...COMMUNITY_CITIES].map((c) => (
               <button
+                type="button"
                 key={c}
                 onClick={() => setCommunityCity(c)}
                 aria-pressed={communityCity === c}
-                className={toggleCls(communityCity === c)}
+                className="toggle"
               >
                 {c}
               </button>
             ))}
           </div>
-          <div className="mt-6 space-y-8">
+          <div className="mt-8 space-y-10">
             {COMMUNITY_CITIES.filter((c) => communityCity === "All" || communityCity === c).map((cityName) => {
               const items = communityFiltered.filter((e) => e.city === cityName);
               if (!items.length) return null;
               return (
                 <div key={cityName}>
-                  <h3 className="flex items-center gap-1.5 text-lg font-bold text-neutral-900">
-                    <MapPin className="h-5 w-5 text-teal-700" /> {cityName}
-                    <span className="text-sm font-semibold text-neutral-500">({items.length})</span>
+                  <h3 className="inline-flex items-center gap-1.5 border-[3px] border-black bg-nb-green px-3 py-1 text-lg font-bold shadow-nb-sm">
+                    <MapPin className="h-5 w-5" aria-hidden="true" /> {cityName}
+                    <span className="text-sm font-bold">({items.length})</span>
                   </h3>
-                  <div className="mt-3 grid gap-3 md:grid-cols-2">
+                  <div className="mt-4 grid gap-5 md:grid-cols-2">
                     {items.map((e) => (
-                      <div key={e.id} className="rounded-2xl border border-neutral-200 bg-white p-4 text-sm">
-                        <p className="flex items-start justify-between gap-2 font-bold text-neutral-900">
+                      <div key={e.id} className="box p-4 text-sm">
+                        <p className="flex items-start justify-between gap-2 font-bold">
                           <span>
                             {e.bestFit ? "Best fit — " : ""}
                             {e.title}
                           </span>
                           {e.verified ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800">
-                              <BadgeCheck className="h-3 w-3" /> Verified
+                            <span className="chip shrink-0 bg-nb-green text-[11px]">
+                              <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Verified
                             </span>
                           ) : (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600">
-                              <ShieldAlert className="h-3 w-3" /> Unverified
+                            <span className="chip shrink-0 border-dashed text-[11px]">
+                              <ShieldAlert className="h-3 w-3" aria-hidden="true" /> Unverified
                             </span>
                           )}
                         </p>
-                        <p className="mt-1 leading-relaxed text-neutral-600">{e.description || e.dates || ""}</p>
-                        <p className="mt-2 flex flex-wrap items-center gap-2">
-                          {e.fee && (
-                            <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-700">
-                              {e.fee}
-                            </span>
-                          )}
+                        <p className="mt-1.5 leading-relaxed text-neutral-800">{e.description || e.dates || ""}</p>
+                        <p className="mt-3 flex flex-wrap items-center gap-2">
+                          {e.fee && <span className="chip bg-nb-paper">{e.fee}</span>}
                           {e.link ? (
                             <a
-                              className="inline-flex items-center gap-1 font-bold text-teal-700"
+                              className="button button-yellow h-8 border-[3px] px-3 text-xs"
                               href={e.link}
                               target="_blank"
                               rel="noopener noreferrer"
+                              aria-label={`View ${e.title} (opens in a new tab)`}
                             >
-                              View <ArrowRight className="h-4 w-4" />
+                              View <ArrowRight className="h-4 w-4" aria-hidden="true" />
                             </a>
                           ) : (
-                            <span className="text-neutral-500">No link captured — search the organiser page.</span>
+                            <span className="text-neutral-800">No link captured — search the organiser page.</span>
                           )}
                         </p>
                       </div>
@@ -350,28 +435,25 @@ export default function Home() {
         </section>
 
         {/* Watchlist */}
-        <section id="watchlist" className="mt-14">
-          <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
-            Watch-list — unconfirmed
-          </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+        <section id="watchlist" className="mt-20 scroll-mt-24">
+          <SectionHeading kicker="Watch" title="Watch-list — unconfirmed">
             Aggregator listings only. Details are not verified on organiser pages — check the official listing before
             planning anything.
-          </p>
-          <ul className="mt-5 space-y-2 text-sm">
+          </SectionHeading>
+          <ul className="mt-6 space-y-3 text-sm">
             {watchlistItems.map((w, i) => (
-              <li key={i} className="rounded-2xl border border-neutral-200 bg-white p-4">
+              <li key={i} className="box border-dashed p-4">
                 <strong>{w.title}</strong> — {w.details}
                 {w.link && (
                   <>
                     {" · "}
                     <a
-                      className="inline-flex items-center gap-1 font-bold text-teal-700"
+                      className="nb-link inline-flex items-center gap-1"
                       href={w.link}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Listing <ArrowRight className="h-4 w-4" />
+                      Listing <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </>
                 )}
@@ -381,14 +463,10 @@ export default function Home() {
         </section>
 
         {/* Sources */}
-        <section
-          id="sources"
-          className="mt-14 scroll-mt-24 rounded-3xl border border-neutral-200 bg-white p-6 sm:p-8"
-        >
-          <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
-            About — how this list is made
-          </h2>
-          <div className="mt-3 space-y-3 text-sm leading-relaxed text-neutral-600">
+        <section id="sources" className="card card-blue mt-20 scroll-mt-24 sm:p-8">
+          <span className="tag">About</span>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">About — how this list is made</h2>
+          <div className="mt-4 space-y-3 text-sm leading-relaxed text-black">
             <p>
               This portal is a dated snapshot, last scanned {LAST_SCANNED}. It does not fetch live listings when you
               open it — it is refreshed by a daily scan of Unstop, Devfolio, Hack2Skill, MLH (public listings only),
@@ -396,21 +474,16 @@ export default function Home() {
               come from the daily scan, not from the automatic GitHub Action (see README and docs/ARCHITECTURE.md).
             </p>
             <p>
-              <strong className="text-neutral-900">What &ldquo;Verified&rdquo; means:</strong> the date, fee, prize and
-              deadline were checked against the organiser&apos;s own page. &ldquo;Unverified&rdquo; means the entry came
-              from an aggregator listing and its details have not been confirmed — treat its deadline as a lead, not a
-              fact. Event images: 18 cards use the organiser&apos;s official banner (stored in{" "}
-              <code>public/banners/</code>); all other cards use a category illustration, labelled on the card — see{" "}
-              <code>docs/BANNERS.md</code>. No banner URL was invented.
+              <strong>What &ldquo;Verified&rdquo; means:</strong> the date, fee, prize and deadline were checked against
+              the organiser&apos;s own page. &ldquo;Unverified&rdquo; means the entry came from an aggregator listing
+              and its details have not been confirmed — treat its deadline as a lead, not a fact. Event images: 18
+              cards use the organiser&apos;s official banner (stored in <code>public/banners/</code>); all other cards
+              use a category illustration, labelled on the card — see <code>docs/BANNERS.md</code>. No banner URL was
+              invented.
             </p>
             <p>
               Built by Pranav Shinde · Open source (MIT) ·{" "}
-              <a
-                className="font-bold text-teal-700"
-                href="https://github.com/Iampranav009"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="nb-link" href="https://github.com/Iampranav009" target="_blank" rel="noopener noreferrer">
                 github.com/Iampranav009
               </a>
             </p>

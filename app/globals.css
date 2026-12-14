@@ -2,18 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Clean, minimal theme: white background, near-black text, one teal accent.
-   Light-only by design (tailwind darkMode is class-based and no page adds
-   the .dark class) so Home, Must Attend and Swipe look the same. */
+/* Neubrutalism theme: paper background, thick black outlines, flat primary
+   fills, hard offset black shadows, sharp corners, press-down states.
+   Contrast rule: black text on every fill colour (white on blue/red fails
+   AA); white text only on black. */
 :root {
-  --radius: 0.75rem;
-  --background: 0 0% 100%;
-  --foreground: 0 0% 9%;
-  --primary: 174 72% 28%;
-  --primary-foreground: 0 0% 100%;
-  --muted: 0 0% 96%;
-  --muted-foreground: 0 0% 40%;
-  --border: 0 0% 90%;
+  --nb-yellow: #ffeb3b;
+  --nb-red: #ff5252;
+  --nb-blue: #2196f3;
+  --nb-black: #000000;
+  --nb-green: #4caf50;
+  --nb-orange: #ff9800;
+  --nb-paper: #fffbeb;
+  --radius: 0;
 }
 
 @layer base {
@@ -21,16 +22,291 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-white text-neutral-900 antialiased;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--nb-paper);
+    color: var(--nb-black);
+    font-family: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
   ::selection {
-    background: #0f766e;
-    color: #fff;
+    background: var(--nb-yellow);
+    color: var(--nb-black);
   }
-  /* One visible focus ring everywhere — native selects/buttons had none. */
+  /* One visible focus ring everywhere: a black ring stays visible on paper
+     and on every colour block. */
   :focus-visible {
-    outline: 2px solid #0f766e;
-    outline-offset: 2px;
+    outline: 4px solid var(--nb-black);
+    outline-offset: 4px;
+  }
+  code {
+    padding: 0 0.25rem;
+    border: 2px solid var(--nb-black);
+    background: #ffffff;
+    font-size: 0.85em;
+  }
+}
+
+@layer components {
+  /* ---------- Surfaces ---------- */
+  .card {
+    padding: 1.5rem;
+    border: 4px solid var(--nb-black);
+    border-radius: 0;
+    background: var(--nb-yellow);
+    box-shadow: 8px 8px 0 var(--nb-black);
+  }
+  .card-white {
+    background: #ffffff;
+  }
+  .card-paper {
+    background: var(--nb-paper);
+  }
+  .card-blue {
+    background: var(--nb-blue);
+  }
+  .card-red {
+    background: var(--nb-red);
+  }
+  .card-green {
+    background: var(--nb-green);
+  }
+  .card-orange {
+    background: var(--nb-orange);
+  }
+  /* Smaller box for list rows and community items. */
+  .box {
+    border: 3px solid var(--nb-black);
+    background: #ffffff;
+    box-shadow: 4px 4px 0 var(--nb-black);
+  }
+
+  /* ---------- Labels ---------- */
+  .tag {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: var(--nb-black);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  /* Small outlined chip: always black text on a flat fill. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border: 2px solid var(--nb-black);
+    background: #ffffff;
+    color: var(--nb-black);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .highlight {
+    padding: 0 0.5rem;
+    background: var(--nb-yellow);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* ---------- Buttons ----------
+     .button is the primary black button with a blue shadow. Colour
+     modifiers swap the fill to a palette colour with black text and a
+     black shadow. Hover lifts, active presses down flat. */
+  .button {
+    --nb-shadow: var(--nb-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: 4px solid var(--nb-black);
+    border-radius: 0;
+    background: var(--nb-black);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--nb-shadow);
+    transition:
+      transform 100ms ease,
+      box-shadow 100ms ease;
+    cursor: pointer;
+  }
+  .button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--nb-shadow);
+  }
+  .button:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--nb-shadow);
+  }
+  .button:disabled,
+  .button[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+    transform: none;
+    box-shadow: none;
+  }
+  .button-yellow,
+  .button-white,
+  .button-paper,
+  .button-blue,
+  .button-red,
+  .button-green,
+  .button-orange {
+    --nb-shadow: var(--nb-black);
+    color: var(--nb-black);
+  }
+  .button-yellow {
+    background: var(--nb-yellow);
+  }
+  .button-white {
+    background: #ffffff;
+  }
+  .button-paper {
+    background: var(--nb-paper);
+  }
+  .button-blue {
+    background: var(--nb-blue);
+  }
+  .button-red {
+    background: var(--nb-red);
+  }
+  .button-green {
+    background: var(--nb-green);
+  }
+  .button-orange {
+    background: var(--nb-orange);
+  }
+  /* Quiet button: no outline until hovered. */
+  .button-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--nb-black);
+    box-shadow: none;
+  }
+  .button-ghost:hover {
+    border-color: var(--nb-black);
+    background: var(--nb-yellow);
+    transform: none;
+    box-shadow: none;
+  }
+  .button-ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  /* Toggle chip (filters): white when off, black when on. */
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    padding: 0.5rem 0.875rem;
+    border: 3px solid var(--nb-black);
+    border-radius: 0;
+    background: #ffffff;
+    color: var(--nb-black);
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--nb-black);
+    transition:
+      transform 100ms ease,
+      box-shadow 100ms ease;
+    cursor: pointer;
+  }
+  .toggle:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--nb-black);
+    background: var(--nb-yellow);
+  }
+  .toggle:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--nb-black);
+  }
+  .toggle[aria-pressed="true"],
+  .toggle[data-state="on"] {
+    background: var(--nb-black);
+    color: #ffffff;
+    box-shadow: 3px 3px 0 var(--nb-blue);
+  }
+  .toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* ---------- Form fields ---------- */
+  .input {
+    padding: 0.75rem 1.5rem;
+    border: 4px solid var(--nb-black);
+    border-radius: 0;
+    background: #ffffff;
+    color: var(--nb-black);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+  }
+  .input::placeholder {
+    color: #525252;
+    font-weight: 400;
+  }
+  .select {
+    appearance: none;
+    padding: 0.5rem 2.25rem 0.5rem 0.875rem;
+    border: 3px solid var(--nb-black);
+    border-radius: 0;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    color: var(--nb-black);
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--nb-black);
+    cursor: pointer;
+  }
+
+  /* Inline text link: bold, underlined, yellow on hover. */
+  .nb-link {
+    font-weight: 700;
+    color: var(--nb-black);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+  }
+  .nb-link:hover {
+    background: var(--nb-yellow);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Respect reduced motion: no transitions, no smooth scrolling. The swipe
+   card still follows the finger (direct manipulation) but never animates
+   on its own. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
