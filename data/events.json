@@ -1,7 +1,37 @@
 {
   "lastScanned": "2026-12-15",
-  "count": 393,
+  "count": 394,
   "events": [
+    {
+      "id": "hacknova-bharat-academix-1863062",
+      "title": "Hacknova — National Level Innovation and Technology Hackathon",
+      "slug": "hacknova-bharat-academix-1863062",
+      "dates": "Starts 5 Jan 2027 · winners announced 13 Feb 2027",
+      "deadline": "Register by 28 Dec 2026, 12:00 AM IST",
+      "city": "Online",
+      "mode": "online",
+      "fee": "Free",
+      "prize": "₹83,000 cash prize pool (organizer-stated)",
+      "link": "https://unstop.com/hackathons/hacknova-national-level-innovation-and-technology-hackathon-bharat-academix-1863062",
+      "source": "Bharat Academix / Unstop",
+      "category": "AI/GenAI",
+      "tags": [
+        "AI/GenAI",
+        "Open Innovation",
+        "Full Stack"
+      ],
+      "bestFit": true,
+      "verified": true,
+      "status": "open",
+      "description": "Online competition progressing from an idea proposal to a working prototype and jury presentation. Open to students, graduates, researchers and professionals across India.",
+      "teams": "Solo or teams up to 6",
+      "notes": "The cutoff is at the start of 28 December IST. The organizer lists finalist results on 11 February and winners on 13 February.",
+      "addedDate": "2026-12-15",
+      "lastScanned": "2026-12-15",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
+    },
     {
       "id": "larpathon",
       "title": "Larpathon",
