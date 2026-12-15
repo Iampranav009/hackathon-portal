@@ -21,6 +21,7 @@ import { communityEvents, hackathonEvents, isClosingSoon, isFreeEvent, isMustAtt
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { Toggle } from "../../components/ui/toggle";
+import { SiteHeader } from "../components/SiteChrome";
 
 // localStorage keys — saved / applied / skipped survive a reload.
 const LS_SAVED = "hackathon-portal-saved";
@@ -29,11 +30,21 @@ const LS_SKIPPED = "hackathon-portal-skipped";
 
 type DeckType = "hackathons" | "community";
 type Action = "save" | "skip" | "apply" | "applied";
+type View = "deck" | "saved" | "applied";
+
+/** What one swipe changed, so Undo can put every list back exactly. */
+interface HistoryEntry {
+  id: string;
+  wasSaved: boolean;
+  wasApplied: boolean;
+  wasSkipped: boolean;
+}
 
 function readIds(key: string): string[] {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as string[]) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
   } catch {
     return [];
   }
@@ -47,21 +58,31 @@ function writeIds(key: string, ids: string[]) {
   }
 }
 
+const add = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
+const remove = (list: string[], id: string) => list.filter((x) => x !== id);
+const setMember = (list: string[], id: string, member: boolean) => (member ? add(list, id) : remove(list, id));
+
+const isDead = (e: PortalEvent) => e.status === "closed" || e.status === "ended";
+
 /** Best-effort parse of the free-text deadline ("Apply by 27 Nov 2026", "~30 Dec 2026", …). */
 function deadlineTime(e: PortalEvent): number {
   if (!e.deadline) return Number.POSITIVE_INFINITY;
-  const m = e.deadline.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(2026|2027)/i);
+  const m = e.deadline.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(20\d\d)/i);
   if (!m) return Number.POSITIVE_INFINITY;
   const t = Date.parse(`${m[2]} ${m[1]}, ${m[3]}`);
   return Number.isNaN(t) ? Number.POSITIVE_INFINITY : t;
 }
 
-/** Deck order: open events only, Must Attend first, then by deadline (soonest first). */
-function buildDeck(kind: DeckType): PortalEvent[] {
+/**
+ * Deck order: Must Attend first, then by deadline (soonest first).
+ * The main deck is open events only; the Saved / Applied views include
+ * everything you saved or applied to, even if it has since closed.
+ */
+function buildDeck(kind: DeckType, openOnly: boolean): PortalEvent[] {
   const source = kind === "hackathons" ? hackathonEvents : communityEvents;
-  const open = source.filter((e) => e.status === "open");
-  const must = open.filter(isMustAttend).sort((a, b) => deadlineTime(a) - deadlineTime(b));
-  const rest = open.filter((e) => !isMustAttend(e)).sort((a, b) => deadlineTime(a) - deadlineTime(b));
+  const pool = openOnly ? source.filter((e) => e.status === "open") : source;
+  const must = pool.filter(isMustAttend).sort((a, b) => deadlineTime(a) - deadlineTime(b));
+  const rest = pool.filter((e) => !isMustAttend(e)).sort((a, b) => deadlineTime(a) - deadlineTime(b));
   return [...must, ...rest];
 }
 
@@ -70,20 +91,24 @@ export default function Swipe() {
   const [deckType, setDeckType] = useState<DeckType>("hackathons");
   const [mustOnly, setMustOnly] = useState(false);
   const [freeOnly, setFreeOnly] = useState(false);
-  const [showSaved, setShowSaved] = useState(false);
-  const [showApplied, setShowApplied] = useState(false);
+  const [view, setView] = useState<View>("deck");
   const [saved, setSaved] = useState<string[]>([]);
   const [applied, setApplied] = useState<string[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
-  const [history, setHistory] = useState<{ id: string; action: Action }[]>([]);
+  // Cards already acted on in the current view this session. Without it a
+  // saved card swiped right in the Saved view stayed on top for ever.
+  const [passed, setPassed] = useState<string[]>([]);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  // Hot-linked banners that failed to load fall back to the title cover.
+  const [brokenBanners, setBrokenBanners] = useState<string[]>([]);
   const [toast, setToast] = useState("");
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false });
   const [leaving, setLeaving] = useState<"" | "left" | "right" | "up">("");
+  const leavingRef = useRef(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
   // Drag state lives in a ref, not React state: pointermove/up must read the
   // *latest* position, not the value captured by the render that created the
-  // handler (the old code read stale `drag` state in onPointerUp, so a fast
-  // flick could end below the 100px threshold and snap back).
+  // handler (a fast flick could otherwise end below the threshold and snap back).
   const dragRef = useRef({
     active: false,
     locked: "" as "" | "h" | "v" | "up",
@@ -100,14 +125,14 @@ export default function Swipe() {
     // scrollable body is just scrolling the description.
     startOnBanner: false,
   });
-  const dragMoved = useRef(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const deck = useMemo(() => buildDeck(deckType), [deckType]);
+  const deck = useMemo(() => buildDeck(deckType, view === "deck"), [deckType, view]);
 
+  // /swipe#saved (from the header menu) opens the Saved view.
   useEffect(() => {
     const applyHash = () => {
-      if (window.location.hash === "#saved") setShowSaved(true);
+      if (window.location.hash === "#saved") setView("saved");
     };
     applyHash();
     window.addEventListener("hashchange", applyHash);
@@ -131,6 +156,11 @@ export default function Swipe() {
     if (mounted) writeIds(LS_SKIPPED, skipped);
   }, [skipped, mounted]);
 
+  // A fresh view starts from the top of its list.
+  useEffect(() => {
+    setPassed([]);
+  }, [view, deckType]);
+
   const showToast = (msg: string) => {
     setToast(msg);
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -141,44 +171,79 @@ export default function Swipe() {
     return deck.filter((e) => {
       if (mustOnly && !isMustAttend(e)) return false;
       if (freeOnly && !isFreeEvent(e)) return false;
-      if (!showSaved && saved.includes(e.id)) return false;
-      if (!showApplied && applied.includes(e.id)) return false;
-      if (skipped.includes(e.id)) return false;
-      return true;
+      if (passed.includes(e.id)) return false;
+      if (view === "saved") return saved.includes(e.id);
+      if (view === "applied") return applied.includes(e.id);
+      // Main deck: anything already decided on stays out.
+      return !saved.includes(e.id) && !applied.includes(e.id) && !skipped.includes(e.id);
     });
-  }, [deck, mustOnly, freeOnly, saved, applied, skipped, showSaved, showApplied]);
+  }, [deck, mustOnly, freeOnly, saved, applied, skipped, passed, view]);
 
   const current = visible[0] ?? null;
+  const canApply = !!current?.link && !isDead(current);
 
   const decide = (action: Action, e: PortalEvent) => {
-    if (action === "save") setSaved((s) => (s.includes(e.id) ? s : [...s, e.id]));
-    if (action === "skip") setSkipped((s) => (s.includes(e.id) ? s : [...s, e.id]));
-    if (action === "apply" || action === "applied") setApplied((s) => (s.includes(e.id) ? s : [...s, e.id]));
-    setHistory((h) => [...h, { id: e.id, action }]);
+    setHistory((h) => [
+      ...h,
+      { id: e.id, wasSaved: saved.includes(e.id), wasApplied: applied.includes(e.id), wasSkipped: skipped.includes(e.id) },
+    ]);
+    setPassed((p) => add(p, e.id));
+    if (view === "deck") {
+      if (action === "save") setSaved((s) => add(s, e.id));
+      if (action === "skip") setSkipped((s) => add(s, e.id));
+      if (action === "apply" || action === "applied") setApplied((s) => add(s, e.id));
+    } else if (view === "saved") {
+      // Right = keep it saved and move on; left = take it out of Saved.
+      if (action === "skip") {
+        setSaved((s) => remove(s, e.id));
+        showToast("Removed from saved");
+      }
+      if (action === "apply" || action === "applied") setApplied((s) => add(s, e.id));
+    } else {
+      // Applied view: left = unmark (a mistaken tap); right = also save it.
+      if (action === "skip") {
+        setApplied((s) => remove(s, e.id));
+        showToast("Unmarked as applied");
+      }
+      if (action === "save") setSaved((s) => add(s, e.id));
+    }
     setDrag({ x: 0, y: 0, active: false });
   };
 
   const swipe = (action: Action) => {
-    if (!current) return;
+    if (!current || leavingRef.current) return;
+    if (action === "apply" && !canApply) {
+      setDrag({ x: 0, y: 0, active: false });
+      showToast(isDead(current) ? "Registration is closed for this one" : "No official link yet — check the organiser page");
+      return;
+    }
     const dir = action === "save" ? "right" : action === "skip" ? "left" : "up";
+    leavingRef.current = true;
     setLeaving(dir);
     const e = current;
     if (action === "apply" && e.link) window.open(e.link, "_blank", "noopener,noreferrer");
     setTimeout(() => {
       decide(action, e);
       setLeaving("");
+      leavingRef.current = false;
     }, 220);
   };
+  // Pointer and keyboard listeners call the latest swipe(), never a stale one.
+  const swipeRef = useRef(swipe);
+  swipeRef.current = swipe;
 
   const undo = () => {
     const last = history[history.length - 1];
     if (!last) return;
-    if (last.action === "save") setSaved((s) => s.filter((id) => id !== last.id));
-    if (last.action === "skip") setSkipped((s) => s.filter((id) => id !== last.id));
-    if (last.action === "apply" || last.action === "applied") setApplied((s) => s.filter((id) => id !== last.id));
+    setSaved((s) => setMember(s, last.id, last.wasSaved));
+    setApplied((s) => setMember(s, last.id, last.wasApplied));
+    setSkipped((s) => setMember(s, last.id, last.wasSkipped));
+    setPassed((p) => remove(p, last.id));
     setHistory((h) => h.slice(0, -1));
     showToast("Undone — card is back in the deck");
   };
+  const undoRef = useRef(undo);
+  undoRef.current = undo;
 
   const share = async (e: PortalEvent) => {
     const url = e.link || window.location.href;
@@ -189,7 +254,9 @@ export default function Swipe() {
         return;
       }
       throw new Error("no share sheet");
-    } catch {
+    } catch (err) {
+      // The user closing the share sheet is not an error.
+      if (err instanceof DOMException && err.name === "AbortError") return;
       try {
         await navigator.clipboard.writeText(url);
         showToast("Link copied — paste it anywhere to share");
@@ -200,34 +267,35 @@ export default function Swipe() {
   };
 
   /**
+   * Keyboard: ← skip, → save, ↑ apply, Z undo. Ignored while typing in a
+   * field or with a modifier held, so browser shortcuts keep working.
+   */
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      const t = ev.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (ev.key === "ArrowLeft") swipeRef.current("skip");
+      else if (ev.key === "ArrowRight") swipeRef.current("save");
+      else if (ev.key === "ArrowUp") swipeRef.current("apply");
+      else if (ev.key === "z" || ev.key === "Z") undoRef.current();
+      else return;
+      ev.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /**
    * Fingertip swipe — native Pointer Events on the card, attached with
    * addEventListener (not React onPointer* props).
    *
-   * Why the old code never swiped on a phone:
-   * 1. The card body is a scrollable div (overflow-y-auto). A finger
-   *    starting on the text/description is a *scroll* gesture: the
-   *    browser takes over the touch, fires pointercancel, and React's
-   *    onPointerMove stops firing — the card never follows the finger.
-   * 2. `touch-none` (touch-action: none) on the outer div did not fix
-   *    it: touch-action is per-element, and the scrollable child still
-   *    had the default (auto), so the browser still claimed the touch.
-   * 3. setPointerCapture was called on ev.target (whatever child the
-   *    finger happened to land on — an img, a span), not on the card.
-   * 4. onPointerUp read the `drag` React state from its render-time
-   *    closure, which can lag the last pointermove — a fast flick could
-   *    read x < 100px and snap back instead of swiping.
-   *
-   * The fix: touch-action: pan-y on the card AND on the article AND on
-   * the scrollable body (the browser intersects touch-action from the
-   * touch target up to the scroll container, so pan-y on the outer div
-   * alone was ignored for touches starting on the text — the scroll
-   * div's `auto` won and the browser claimed the touch for scrolling,
-   * firing pointercancel after the first move). With pan-y everywhere
-   * in the card, the browser may scroll vertically, but horizontal
-   * movement is handed to JS. The banner is touch-action: none (it has
-   * nothing scrollable), so an up-drag from the banner also reaches JS
-   * as swipe-up (Apply) instead of the browser claiming the vertical
-   * pan and firing pointercancel. Direction lock on the first ~10px of
+   * touch-action: pan-y on the card, the article and the scrollable body
+   * lets the browser scroll the description vertically while horizontal
+   * movement is handed to JS. The banner is touch-action: none, so an
+   * up-drag from the banner reaches JS as swipe-up (Apply). Direction is
+   * locked on the first ~10px of movement; the pointer is captured on the
+   * card itself so moves keep arriving if the finger slides off.
    */
   useEffect(() => {
     const el = cardRef.current;
@@ -248,7 +316,6 @@ export default function Swipe() {
       d.velocityX = 0;
       d.pointerId = ev.pointerId;
       d.startOnBanner = !(ev.target as HTMLElement).closest("[data-scroll]");
-      dragMoved.current = false;
     };
 
     const onMove = (ev: PointerEvent) => {
@@ -257,29 +324,20 @@ export default function Swipe() {
       const dy = ev.clientY - d.startY;
       if (!d.locked) {
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        // Direction lock: horizontal wins the gesture; vertical from the
-        // banner is swipe-up (Apply); vertical from the scrollable body
-        // is just scrolling the description.
-        d.locked =
-          Math.abs(dx) > Math.abs(dy) ? "h" : d.startOnBanner && dy < 0 ? "up" : "v";
+        d.locked = Math.abs(dx) > Math.abs(dy) ? "h" : d.startOnBanner && dy < 0 ? "up" : "v";
         if (d.locked === "v") {
           // Vertical: release the drag so the card body can scroll.
           d.active = false;
           return;
         }
-        // Horizontal: capture the pointer on the CARD (not the child
-        // the finger landed on) so moves keep arriving even if the
-        // finger slides off the card.
         try {
           el.setPointerCapture(ev.pointerId);
         } catch {
-          // Already released / not capturable — moves still arrive
-          // while the finger stays over the card.
+          // Not capturable — moves still arrive while the finger stays over the card.
         }
         setDrag({ x: 0, y: 0, active: true });
       }
       if (d.locked !== "h" && d.locked !== "up") return;
-      // Stop the browser from scrolling sideways once we own the gesture.
       ev.preventDefault();
       const now = performance.now();
       const dt = now - d.lastT;
@@ -287,9 +345,8 @@ export default function Swipe() {
       d.lastX = ev.clientX;
       d.lastT = now;
       d.x = dx;
-      d.y = dy;
-      if (Math.abs(dx) + Math.abs(dy) > 6) dragMoved.current = true;
-      setDrag({ x: dx, y: dy, active: true });
+      d.y = d.locked === "up" ? Math.min(0, dy) : dy;
+      setDrag({ x: d.x, y: d.y, active: true });
     };
 
     const finish = (ev: PointerEvent) => {
@@ -304,10 +361,10 @@ export default function Swipe() {
       // Complete the swipe at 80px, or 25% of the card width, or on a
       // fast flick (velocity > 0.5 px/ms) — a short sharp flick counts.
       const threshold = Math.min(80, width * 0.25);
-      const fling = Math.abs(d.velocityX) > 0.5;
-      if (x > threshold || (fling && d.velocityX > 0)) swipe("save"); // right = select/save
-      else if (x < -threshold || (fling && d.velocityX < 0)) swipe("skip"); // left = reject/skip
-      else if (y < -threshold && Math.abs(y) > Math.abs(x)) swipe("apply"); // up = apply
+      const fling = d.locked === "h" && Math.abs(d.velocityX) > 0.5;
+      if (x > threshold || (fling && d.velocityX > 0)) swipeRef.current("save"); // right = save
+      else if (x < -threshold || (fling && d.velocityX < 0)) swipeRef.current("skip"); // left = skip
+      else if (y < -threshold && Math.abs(y) > Math.abs(x)) swipeRef.current("apply"); // up = apply
       else setDrag({ x: 0, y: 0, active: false });
     };
 
@@ -322,11 +379,7 @@ export default function Swipe() {
     el.addEventListener("pointermove", onMove, { passive: false });
     el.addEventListener("pointerup", finish);
     el.addEventListener("pointercancel", onCancel);
-    // Re-attach when the card mounts or changes: on first render `current`
-    // exists but the card is still in its "Loading deck…" state, so
-    // cardRef.current is null — without `mounted` in the deps the
-    // listeners would never be attached at all (that is what the
-    // headless touch test caught).
+    // Re-attach whenever a new card mounts (the card is keyed by event id).
     return () => {
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
@@ -348,101 +401,139 @@ export default function Swipe() {
             ? { transform: `translate(${drag.x}px, ${drag.y}px) rotate(${rotation}deg)` }
             : { transform: "translate(0, 0) rotate(0deg)", transition: "transform 0.18s ease-out" };
 
-  const savedView = showSaved && !showApplied;
+  const saveLabel = view === "saved" ? "Keep saved — next card" : "Save";
+  const skipLabel = view === "saved" ? "Remove from saved" : view === "applied" ? "Unmark as applied" : "Skip";
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-white text-neutral-900">
-      {/* Desktop header only — mobile gets no header, just the toggle below. */}
-      <header className="hidden border-b border-neutral-200 md:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <a href="/" className="text-base font-bold tracking-tight">
-            Hackathon Portal
-          </a>
-          <nav className="flex items-center gap-1 text-sm font-semibold">
-            <a href="/" className="rounded-full px-3 py-2 text-neutral-600 hover:bg-neutral-100">Home</a>
-            <a href="/must-attend" className="rounded-full px-3 py-2 text-neutral-600 hover:bg-neutral-100">Must Attend</a>
-            <a href="/swipe" aria-current="page" className="rounded-full bg-teal-700 px-3 py-2 text-white">Swipe</a>
-          </nav>
-        </div>
-      </header>
-
-      {/* Top: ONLY the Hackathons / Community Events toggle */}
-      <div className="shrink-0 px-4 pt-3">
-        <div className="mx-auto flex w-fit rounded-full bg-neutral-100 p-1" role="group" aria-label="Deck type">
-          <Button
-            variant={deckType === "hackathons" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setDeckType("hackathons")}
-            aria-pressed={deckType === "hackathons"}
-            className="rounded-full"
-          >
-            Hackathons
-          </Button>
-          <Button
-            variant={deckType === "community" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setDeckType("community")}
-            aria-pressed={deckType === "community"}
-            className="rounded-full"
-          >
-            Community Events
-          </Button>
-        </div>
+    <div className="flex h-dvh flex-col overflow-hidden">
+      {/* Shared header on tablets and desktops; phones stay full-screen. */}
+      <div className="hidden md:block">
+        <SiteHeader current="swipe" />
       </div>
 
-      {/* One compact filter row — no counters, no explanatory text */}
-      <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-4 pt-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Top: Home (phones only) + the Hackathons / Community Events switch */}
+      <div className="flex shrink-0 items-center gap-2 px-4 pt-3">
+        <a href="/" className="button button-white h-10 w-10 shrink-0 border-[3px] p-0 md:hidden" aria-label="Back to home">
+          <Home className="h-5 w-5" aria-hidden="true" />
+        </a>
+        <div className="mx-auto flex w-fit border-[3px] border-black bg-white shadow-nb-sm" role="group" aria-label="Deck type">
+          {(["hackathons", "community"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setDeckType(k)}
+              aria-pressed={deckType === k}
+              className={`px-3 py-2 text-xs font-bold sm:text-sm ${
+                deckType === k ? "bg-black text-white" : "bg-white text-black hover:bg-nb-yellow"
+              } ${k === "community" ? "border-l-[3px] border-black" : ""}`}
+            >
+              {k === "hackathons" ? "Hackathons" : "Community Events"}
+            </button>
+          ))}
+        </div>
+        {/* Spacer keeps the switch centred against the Home button on phones. */}
+        <span className="h-10 w-10 shrink-0 md:hidden" aria-hidden="true" />
+      </div>
+
+      {/* One compact filter row */}
+      <div className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto px-4 pb-2 pt-3">
         <Toggle pressed={mustOnly} onPressedChange={setMustOnly} aria-label="Must Attend only">
-          <Star className="h-3.5 w-3.5" /> Must Attend
+          <Star className="h-3.5 w-3.5" aria-hidden="true" /> Must Attend
         </Toggle>
         <Toggle pressed={freeOnly} onPressedChange={setFreeOnly} aria-label="Free only">
-          <Ticket className="h-3.5 w-3.5" /> Free only
+          <Ticket className="h-3.5 w-3.5" aria-hidden="true" /> Free only
         </Toggle>
-        <Toggle pressed={showSaved} onPressedChange={(v) => { setShowSaved(v); if (v) setShowApplied(false); }} aria-label="Show saved">
-          <Bookmark className="h-3.5 w-3.5" /> Saved
+        <Toggle
+          pressed={view === "saved"}
+          onPressedChange={(v) => setView(v ? "saved" : "deck")}
+          aria-label={`Show saved (${saved.length})`}
+        >
+          <Bookmark className="h-3.5 w-3.5" aria-hidden="true" /> Saved{mounted && saved.length ? ` ${saved.length}` : ""}
         </Toggle>
-        <Toggle pressed={showApplied} onPressedChange={(v) => { setShowApplied(v); if (v) setShowSaved(false); }} aria-label="Show applied">
-          <Check className="h-3.5 w-3.5" /> Applied
+        <Toggle
+          pressed={view === "applied"}
+          onPressedChange={(v) => setView(v ? "applied" : "deck")}
+          aria-label={`Show applied (${applied.length})`}
+        >
+          <Check className="h-3.5 w-3.5" aria-hidden="true" /> Applied{mounted && applied.length ? ` ${applied.length}` : ""}
         </Toggle>
-        <Button variant="ghost" size="icon" onClick={undo} disabled={history.length === 0} aria-label="Undo last swipe" className="ml-auto h-8 w-8 shrink-0 rounded-full">
-          <Undo2 className="h-4 w-4" />
+        <Button
+          variant="yellow"
+          size="icon"
+          onClick={undo}
+          disabled={history.length === 0}
+          aria-label="Undo last swipe"
+          title="Undo (Z)"
+          className="ml-auto h-9 w-9 shrink-0"
+        >
+          <Undo2 className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
 
       {/* Deck — fills the remaining viewport */}
-      <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col px-4 pb-3 pt-1" aria-label="Swipe deck">
+      <main id="main" className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col px-4 pb-4 pt-2" aria-label="Swipe deck">
         {!mounted ? (
-          <div className="flex flex-1 items-center justify-center rounded-3xl border border-neutral-200 text-sm text-neutral-500">Loading deck…</div>
+          <div className="card card-white flex flex-1 items-center justify-center text-sm font-bold">Loading deck…</div>
         ) : !current ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-neutral-200 p-8 text-center">
-            <h2 className="text-xl font-bold">That&apos;s the whole deck</h2>
-            <p className="mt-2 text-sm text-neutral-500">No more cards in this view right now.</p>
-            <Button asChild className="mt-6">
-              <a href="/#events">Back to all events</a>
-            </Button>
-            <Button
-              variant="outline"
-              className="mt-3"
-              onClick={() => { setSkipped([]); showToast("Skipped cards are back in the deck"); }}
-            >
-              Reset skipped cards
-            </Button>
+          <div className="card flex flex-1 flex-col items-center justify-center p-8 text-center">
+            {view === "deck" ? (
+              <>
+                <h2 className="text-2xl">That&apos;s the whole deck</h2>
+                <p className="mt-2 text-sm">No more cards in this view right now.</p>
+              </>
+            ) : view === "saved" ? (
+              <>
+                <h2 className="text-2xl">{saved.length ? "That's everything you saved" : "Nothing saved yet"}</h2>
+                <p className="mt-2 text-sm">Swipe right on a card (or press →) to save it here.</p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-2xl">{applied.length ? "That's everything you applied to" : "Nothing marked as applied yet"}</h2>
+                <p className="mt-2 text-sm">Tap the tick on a card once you have applied on the official page.</p>
+              </>
+            )}
+            <a href="/#events" className="button mt-6 text-sm">
+              Back to all events
+            </a>
+            {view === "deck" ? (
+              <Button
+                variant="outline"
+                className="mt-4"
+                onClick={() => {
+                  setSkipped([]);
+                  setPassed([]);
+                  showToast("Skipped cards are back in the deck");
+                }}
+              >
+                Reset skipped cards
+              </Button>
+            ) : (
+              <Button variant="outline" className="mt-4" onClick={() => setView("deck")}>
+                Back to the deck
+              </Button>
+            )}
           </div>
         ) : (
           <>
             <div
+              key={current.id}
               ref={cardRef}
               className="relative min-h-0 flex-1 select-none [touch-action:pan-y]"
               style={cardStyle}
             >
-              <article className="flex h-full touch-pan-y flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
-                <div className="relative h-44 w-full shrink-0 touch-none overflow-hidden bg-neutral-100">
-                  {current.banner ? (
+              <article
+                className="flex h-full touch-pan-y flex-col overflow-hidden border-4 border-black bg-white shadow-nb-lg"
+                aria-label={current.title}
+              >
+                <div className="relative h-44 w-full shrink-0 touch-none overflow-hidden border-b-4 border-black bg-nb-blue">
+                  {current.banner && !brokenBanners.includes(current.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={current.banner}
                       alt={current.bannerSource === "official" ? `Official banner for ${current.title}` : `Category illustration for ${current.title}`}
                       draggable={false}
+                      referrerPolicy="no-referrer"
+                      onError={() => setBrokenBanners((b) => add(b, current.id))}
                       className={`h-full w-full ${current.bannerFit === "contain" ? "object-contain p-6" : "object-cover"}`}
                     />
                   ) : (
@@ -453,37 +544,68 @@ export default function Swipe() {
                   <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                     <Badge variant="dark">{current.category}</Badge>
                     {isMustAttend(current) && <Badge>Must Attend</Badge>}
-                    {isClosingSoon(current) && <Badge variant="dark">Closing soon</Badge>}
+                    {isClosingSoon(current) && <Badge variant="red">Closing soon</Badge>}
                   </div>
                   {current.status === "unconfirmed" && (
-                    <Badge variant="outline" className="absolute right-3 top-3">Unconfirmed</Badge>
+                    <Badge variant="orange" className="absolute right-3 top-3">Unconfirmed</Badge>
+                  )}
+                  {isDead(current) && (
+                    <Badge variant="red" className="absolute right-3 top-3">{current.status === "ended" ? "Ended" : "Closed"}</Badge>
                   )}
                   {overlay === "save" && (
-                    <span className="absolute left-4 top-16 rotate-[-12deg] rounded-lg border-4 border-teal-700 px-3 py-1 text-2xl font-bold uppercase tracking-widest text-teal-700">Save</span>
+                    <span className="absolute left-4 top-16 rotate-[-12deg] border-4 border-black bg-nb-green px-3 py-1 text-2xl font-bold uppercase tracking-widest shadow-nb">
+                      {view === "saved" ? "Keep" : "Save"}
+                    </span>
                   )}
                   {overlay === "skip" && (
-                    <span className="absolute right-4 top-16 rotate-[12deg] rounded-lg border-4 border-neutral-900 px-3 py-1 text-2xl font-bold uppercase tracking-widest text-neutral-900">Skip</span>
+                    <span className="absolute right-4 top-16 rotate-[12deg] border-4 border-black bg-nb-red px-3 py-1 text-2xl font-bold uppercase tracking-widest shadow-nb">
+                      {view === "deck" ? "Skip" : "Remove"}
+                    </span>
                   )}
                   {overlay === "apply" && (
-                    <span className="absolute left-1/2 top-16 -translate-x-1/2 rounded-lg border-4 border-teal-700 px-3 py-1 text-2xl font-bold uppercase tracking-widest text-teal-700">Apply</span>
+                    <span className="absolute left-1/2 top-16 -translate-x-1/2 border-4 border-black bg-nb-yellow px-3 py-1 text-2xl font-bold uppercase tracking-widest shadow-nb">
+                      Apply
+                    </span>
                   )}
                 </div>
 
-                <div data-scroll className="relative flex min-h-0 flex-1 touch-pan-y flex-col overflow-y-auto p-4 pr-16">
-                  <h2 className="text-xl font-bold leading-tight">{current.title}</h2>
+                <div data-scroll className="relative flex min-h-0 flex-1 touch-pan-y flex-col overflow-y-auto p-4 pr-[4.5rem]">
+                  <h2 className="text-xl leading-tight">{current.title}</h2>
 
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-sm">
-                    <div className="flex items-center gap-2"><Calendar className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate">{current.dates || "Dates TBA"}</span></div>
-                    <div className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate">{current.city || current.mode || "—"}</span></div>
-                    <div className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate font-semibold text-teal-700">{current.deadline || "TBA"}</span></div>
-                    <div className="flex items-center gap-2"><Ticket className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate">{current.fee || "Fee TBA"}</span></div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-[3px] border-black bg-nb-paper p-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <dt className="sr-only">Dates</dt>
+                      <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <dd className="truncate">{current.dates || "Dates TBA"}</dd>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <dt className="sr-only">Where</dt>
+                      <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <dd className="truncate">{current.city || current.mode || "—"}</dd>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <dt className="sr-only">Deadline</dt>
+                      <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <dd className="truncate font-bold">{current.deadline || "TBA"}</dd>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <dt className="sr-only">Fee</dt>
+                      <Ticket className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <dd className="truncate">{current.fee || "Fee TBA"}</dd>
+                    </div>
                     {current.prize && (
-                      <div className="col-span-2 flex items-center gap-2"><Trophy className="h-4 w-4 shrink-0 text-neutral-400" /><span className="truncate font-bold">{current.prize}</span></div>
+                      <div className="col-span-2 flex items-center gap-2">
+                        <dt className="sr-only">Prize</dt>
+                        <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <dd className="truncate">
+                          <span className="highlight font-bold">{current.prize}</span>
+                        </dd>
+                      </div>
                     )}
                   </dl>
 
                   {current.description && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-600">{current.description}</p>
+                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-800">{current.description}</p>
                   )}
                   {current.tags.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-1">
@@ -493,54 +615,84 @@ export default function Swipe() {
                     </div>
                   )}
                   {current.notes && (
-                    <p className="mt-3 rounded-xl border border-neutral-200 p-2.5 text-xs leading-relaxed text-neutral-600">{current.notes}</p>
+                    <p className="mt-3 border-2 border-black bg-nb-orange p-2.5 text-xs font-bold leading-relaxed">{current.notes}</p>
                   )}
                   {current.verified ? (
-                    <p className="mt-3 text-xs font-semibold text-teal-700">Verified listing</p>
+                    <p className="mt-3 text-xs font-bold">Verified listing</p>
                   ) : (
-                    <p className="mt-3 text-xs font-semibold text-neutral-500">Unverified — check the organiser page</p>
+                    <p className="mt-3 text-xs font-bold text-neutral-800">Unverified — check the organiser page</p>
                   )}
 
-                  <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-2" onPointerDown={(e) => e.stopPropagation()}>
-                    <Button size="iconLg" onClick={() => swipe("apply")} disabled={!current.link} aria-label="Apply — opens the official page" title="Apply">
-                      <ArrowUpRight className="h-5 w-5" />
+                  <div className="absolute right-3 top-4 flex flex-col gap-3" onPointerDown={(e) => e.stopPropagation()}>
+                    <Button
+                      size="iconLg"
+                      variant="blue"
+                      onClick={() => swipe("apply")}
+                      disabled={!canApply}
+                      aria-label={`Apply to ${current.title} — opens the official page`}
+                      title="Apply"
+                    >
+                      <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
                     </Button>
-                    <Button size="iconLg" variant="outline" onClick={() => swipe("save")} aria-label="Save" title="Save">
-                      <Heart className="h-5 w-5" />
+                    <Button size="iconLg" variant="outline" onClick={() => swipe("save")} aria-label={saveLabel} title={saveLabel}>
+                      <Heart className="h-5 w-5" aria-hidden="true" />
                     </Button>
-                    <Button size="iconLg" variant="outline" onClick={() => swipe("applied")} aria-label="Mark as already applied" title="Already applied">
-                      <Check className="h-5 w-5" />
+                    <Button
+                      size="iconLg"
+                      variant="outline"
+                      onClick={() => swipe("applied")}
+                      aria-label="Mark as already applied"
+                      title="Already applied"
+                    >
+                      <Check className="h-5 w-5" aria-hidden="true" />
                     </Button>
-                    <Button size="iconLg" variant="outline" onClick={() => share(current)} aria-label="Share" title="Share">
-                      <Share2 className="h-5 w-5" />
+                    <Button size="iconLg" variant="outline" onClick={() => share(current)} aria-label={`Share ${current.title}`} title="Share">
+                      <Share2 className="h-5 w-5" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
               </article>
             </div>
 
-            <div className="flex shrink-0 items-center justify-center gap-4 pt-3">
-              <Button size="iconXl" variant="outline" onClick={() => swipe("skip")} aria-label="Skip" className="text-neutral-900">
-                <X className="h-6 w-6" />
+            <div className="flex shrink-0 items-center justify-center gap-5 pt-5">
+              <Button size="iconXl" variant="red" onClick={() => swipe("skip")} aria-label={skipLabel} title={`${skipLabel} (←)`}>
+                <X className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
               </Button>
-              <Button size="iconXl" onClick={() => swipe("save")} aria-label="Save" variant="dark">
-                <Heart className="h-6 w-6" />
+              <Button size="iconXl" variant="yellow" onClick={() => swipe("save")} aria-label={saveLabel} title={`${saveLabel} (→)`}>
+                <Heart className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
               </Button>
-              <Button size="iconXl" onClick={() => swipe("apply")} disabled={!current.link} aria-label="Apply">
-                <ArrowUpRight className="h-6 w-6" />
+              <Button
+                size="iconXl"
+                variant="blue"
+                onClick={() => swipe("apply")}
+                disabled={!canApply}
+                aria-label={`Apply to ${current.title}`}
+                title="Apply (↑)"
+              >
+                <ArrowUpRight className="h-7 w-7" strokeWidth={3} aria-hidden="true" />
               </Button>
             </div>
+            <p className="mt-3 hidden text-center text-xs font-bold md:block">
+              Keys: ← {view === "deck" ? "skip" : "remove"} · → {view === "saved" ? "keep" : "save"} · ↑ apply · Z undo
+            </p>
           </>
         )}
       </main>
 
       {/* No bottom navigation on Swipe — full-screen deck, like Tinder. */}
 
-      {toast && (
-        <p role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
-          {toast}
-        </p>
-      )}
+      {/* Always-present live region, so screen readers announce every toast. */}
+      <p
+        role="status"
+        aria-live="polite"
+        className={
+          toast
+            ? "fixed bottom-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap border-[3px] border-black bg-black px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_#FFEB3B]"
+            : "sr-only"
+        }
+      >
+        {toast}
+      </p>
     </div>
   );
 }

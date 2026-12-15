@@ -2,15 +2,20 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
+/** Flat, outlined label. Black text on every fill; white text only on black. */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+  "inline-flex items-center gap-1 border-2 border-black px-2 py-0.5 text-xs font-bold uppercase tracking-wide",
   {
     variants: {
       variant: {
-        default: "bg-teal-700 text-white",
-        secondary: "bg-neutral-100 text-neutral-700",
-        outline: "border border-neutral-200 bg-white text-neutral-700",
-        dark: "bg-neutral-900 text-white",
+        default: "bg-nb-yellow text-black",
+        secondary: "bg-nb-paper text-black",
+        outline: "bg-white text-black normal-case tracking-normal",
+        dark: "bg-black text-white",
+        blue: "bg-nb-blue text-black",
+        red: "bg-nb-red text-black",
+        green: "bg-nb-green text-black",
+        orange: "bg-nb-orange text-black",
       },
     },
     defaultVariants: { variant: "secondary" },

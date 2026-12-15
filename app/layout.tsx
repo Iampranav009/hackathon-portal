@@ -24,12 +24,26 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#FFEB3B",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-white text-neutral-900">{children}</body>
+      <head>
+        {/* Space Grotesk is self-hosted (public/fonts, @font-face in globals.css),
+            so builds never depend on reaching Google Fonts. */}
+        <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
+      <body className="bg-nb-paper font-sans text-black">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:border-4 focus:border-black focus:bg-nb-yellow focus:px-4 focus:py-2 focus:font-bold"
+        >
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }
