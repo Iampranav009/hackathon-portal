@@ -1,7 +1,38 @@
 {
   "lastScanned": "2026-12-16",
-  "count": 386,
+  "count": 387,
   "events": [
+    {
+      "id": "loop-2-0-bvcoe-1856859",
+      "title": "LOOP 2.0 — National Level Hackathon",
+      "slug": "loop-2-0-bvcoe-1856859",
+      "dates": "Ideas: 11–25 Jan 2027 · online presentations: 1–4 Feb · finale: 11–12 Mar 2027",
+      "deadline": "Register by 15 Jan 2027, 11:59 PM IST",
+      "city": "Navi Mumbai",
+      "mode": "hybrid",
+      "fee": "Free to register; ₹1,199 per shortlisted finalist team",
+      "prize": "Up to ₹1,00,000 (organizer-stated)",
+      "link": "https://unstop.com/hackathons/loop-20-national-level-hackathon-bharati-vidyapeeth-college-of-engineering-bvcoe-navi-mumbai-1856859",
+      "source": "BVCOE Navi Mumbai / Unstop",
+      "category": "Open Innovation",
+      "tags": [
+        "AgriTech",
+        "HealthTech",
+        "EdTech",
+        "FinTech"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "description": "National student hackathon from Bharati Vidyapeeth College of Engineering. Undergraduate and postgraduate teams submit an idea online; the top 50 teams advance to the campus finale.",
+      "teams": "3–5 members",
+      "notes": "The organizer site lists the 24-hour finale as 11–12 March; Unstop lists 12 March in its timeline. Confirm reporting time with the organizer before booking travel.",
+      "addedDate": "2026-12-16",
+      "lastScanned": "2026-12-16",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
+    },
     {
       "id": "hacknova-bharat-academix-1863062",
       "title": "Hacknova — National Level Innovation and Technology Hackathon",
