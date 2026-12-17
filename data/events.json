@@ -1,7 +1,37 @@
 {
   "lastScanned": "2026-12-17",
-  "count": 410,
+  "count": 411,
   "events": [
+    {
+      "id": "electrothon-9-nit-hamirpur",
+      "title": "Electrothon 9.0 — NIT Hamirpur",
+      "slug": "electrothon-9-nit-hamirpur",
+      "dates": "5–7 Mar 2027",
+      "deadline": "Register by 15 Jan 2027, 11:59 PM IST",
+      "city": "Hamirpur, Himachal Pradesh",
+      "mode": "offline",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://electrothon-9.devfolio.co/",
+      "source": "SPEC NIT Hamirpur / Devfolio",
+      "category": "Open Innovation",
+      "tags": [
+        "Software",
+        "Hardware",
+        "Design"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "description": "In-person hackathon at NIT Hamirpur for builders across software, hardware and design. The organizer requires applicants to be at least 18 and enrolled at a designated university or college.",
+      "teams": "2–4 members",
+      "notes": "Organizer site: https://electrothon.nith.ac.in/. Confirm institution eligibility and travel arrangements before booking.",
+      "addedDate": "2026-12-17",
+      "lastScanned": "2026-12-17",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover"
+    },
     {
       "id": "code-guerra-sies-navi-mumbai",
       "title": "Code Guerra — SIES Navi Mumbai",
