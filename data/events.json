@@ -1,7 +1,37 @@
 {
   "lastScanned": "2026-12-19",
-  "count": 443,
+  "count": 444,
   "events": [
+    {
+      "id": "dotslash-10-svnit-surat-2027",
+      "title": "DotSlash 10.0 – Beyond the Binary",
+      "slug": "dotslash-10-svnit-surat-2027",
+      "dates": "20–21 Feb 2027",
+      "deadline": "31 Jan 2027, 11:59 p.m. IST",
+      "city": "Surat, Gujarat",
+      "mode": "hybrid",
+      "fee": "Free",
+      "prize": "₹1,00,000 total cash prizes",
+      "link": "https://unstop.com/hackathons/dotslash-100-beyond-the-binary-svnit-surat-1872338",
+      "source": "ACM NIT Surat / SVNIT Surat on Unstop",
+      "category": "Hackathon",
+      "tags": [
+        "Student",
+        "Shortlisting",
+        "In-person finale"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "National 30-hour hackathon for current college students across India, any course or year. Resume and GitHub screening online; shortlisted teams build on-site at SVNIT Surat.",
+      "teams": "3–4 members; inter-college teams allowed",
+      "notes": "Organizers list meals and a shared rest area during the event, but no travel support. MLH membership was applied for, not confirmed.",
+      "addedDate": "2026-12-19",
+      "lastScanned": "2026-12-19"
+    },
     {
       "id": "ai-house-buildathon-01-2027",
       "title": "AI House Buildathon #01: Build an Agent to Crack Your Dream Company",
