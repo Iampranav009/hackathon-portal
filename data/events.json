@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-20",
-  "count": 449,
+  "count": 450,
   "events": [
     {
       "id": "dotslash-10-svnit-surat-2027",
@@ -12593,6 +12593,37 @@
       "banner": null,
       "bannerSource": "placeholder",
       "bannerFit": "cover"
+    },
+    {
+      "id": "hack-and-chill-4-adgips-2027",
+      "title": "Hack&Chill 4.0",
+      "slug": "hack-and-chill-4-adgips-2027",
+      "dates": "First half of February 2027 (exact date TBA)",
+      "deadline": "25 Jan 2027, 11:59 p.m. IST",
+      "city": "Delhi NCR",
+      "mode": "hybrid",
+      "fee": "Free",
+      "prize": null,
+      "link": "https://unstop.com/hackathons/hackchill-40-gdgc-adgips-1874966",
+      "source": "GDG on Campus ADGIPS on Unstop",
+      "category": "Hackathon",
+      "tags": [
+        "Student",
+        "AI/ML",
+        "Web & App Development",
+        "In-person finale"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "Free student hackathon open to students enrolled at Indian colleges and universities. Online idea screening, then a 12-hour on-site prototype build for shortlisted teams.",
+      "teams": "2–4 members",
+      "notes": "Registration and one .pptx per team both due by 25 Jan at 11:59 p.m. IST. Exact finale venue and date are to be announced.",
+      "addedDate": "2026-12-20",
+      "lastScanned": "2026-12-20"
     }
   ]
 }
