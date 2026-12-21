@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-21",
-  "count": 448,
+  "count": 449,
   "events": [
     {
       "id": "coderrr-hackathon-001-viit-pune",
@@ -12537,6 +12537,36 @@
       "banner": null,
       "bannerSource": "placeholder",
       "bannerFit": "cover"
+    },
+    {
+      "id": "hack-nation-global-ai-hackathon-8-2027",
+      "title": "Hack-Nation 8th Global AI Hackathon",
+      "slug": "hack-nation-global-ai-hackathon-8-2027",
+      "dates": "27–28 Feb 2027",
+      "deadline": null,
+      "city": "Online worldwide / international hubs",
+      "mode": "hybrid",
+      "fee": "Free for accepted builders",
+      "prize": "$30,000+ in cash prizes and API credits combined (organizer-stated)",
+      "link": "https://luma.com/9j6zoc6n",
+      "source": "Hack-Nation official website and Luma",
+      "category": "Hackathon",
+      "tags": [
+        "AI/ML",
+        "Online option",
+        "Host approval"
+      ],
+      "bestFit": true,
+      "verified": true,
+      "status": "open",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "Global AI build weekend with an online option and in-person hubs. Apply individually; accepted builders may work solo or in a team of up to four.",
+      "teams": "Solo or up to 4",
+      "notes": "Applications are reviewed in batches; no final application cutoff verified. Project submission (not registration) closes 28 Feb at 7:30 p.m. IST. Travel to hubs is self-funded.",
+      "addedDate": "2026-12-21",
+      "lastScanned": "2026-12-21"
     }
   ]
 }
