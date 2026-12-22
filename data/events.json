@@ -1,6 +1,6 @@
 {
   "lastScanned": "2026-12-22",
-  "count": 461,
+  "count": 462,
   "events": [
     {
       "id": "hack-nation-global-ai-hackathon-8-2027",
@@ -12929,6 +12929,36 @@
       "banner": null,
       "bannerSource": "placeholder",
       "bannerFit": "cover"
+    },
+    {
+      "id": "hirext-dsa-dangal-2027",
+      "title": "HireXt DSA Dangal — 24-Hour DSA Hackathon 2027",
+      "slug": "hirext-dsa-dangal-2027",
+      "dates": "30 Jan 2027",
+      "deadline": "28 Jan 2027, 11:59 p.m. IST",
+      "city": "Online",
+      "mode": "online",
+      "fee": "Free",
+      "prize": "₹10,000 total cash prizes (organizer-stated)",
+      "link": "https://unstop.com/hackathons/hirext-dsa-dangal-24-hour-dsa-hackathon-2027-hirext-intelligence-private-limited-1874279",
+      "source": "HireXt Intelligence Private Limited on Unstop",
+      "category": "Competitive Programming",
+      "tags": [
+        "DSA",
+        "Student",
+        "Solo"
+      ],
+      "bestFit": false,
+      "verified": true,
+      "status": "open",
+      "banner": null,
+      "bannerSource": "placeholder",
+      "bannerFit": "cover",
+      "description": "24-hour online individual data structures and algorithms contest, open to students and graduates with a technical background and at least a Class 12 qualification. The mandatory HireXt account is subject to its 18+ platform terms.",
+      "teams": "Individual only",
+      "notes": "Both Unstop and HireXt Arcade registration are required. The contest does not allow third-party AI tools.",
+      "addedDate": "2026-12-22",
+      "lastScanned": "2026-12-22"
     }
   ]
 }
