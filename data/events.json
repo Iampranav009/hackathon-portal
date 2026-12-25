@@ -1,6 +1,6 @@
 {
  "lastScanned": "2026-12-25",
- "count": 509,
+ "count": 512,
  "events": [
   {
    "title": "Coding Cascade — LNMIIT Jaipur",
@@ -14348,6 +14348,95 @@
    "banner": null,
    "bannerSource": "placeholder",
    "bannerFit": "cover"
+  },
+  {
+   "id": "ignisia-27-agentic-ai-hackathon-pune",
+   "slug": "ignisia-27-agentic-ai-hackathon-pune",
+   "title": "Ignisia ’27 — Agentic AI Hackathon, MIT-WPU Pune",
+   "dates": "26–27 Feb 2027 listed; exact dates pending on official site",
+   "deadline": "4 Jan 2027, 11:59 PM IST",
+   "city": "Pune",
+   "mode": "hybrid",
+   "fee": "Free registration; finale fee not stated",
+   "prize": "₹3.5 lakh combined fest rewards; hackathon-specific amount not stated",
+   "link": "https://api.unstop.com/hackathons/agentic-ai-hackathon-ignisia27-mit-wpu-international-tech-fest-ignisia-international-tech-fest-mit-world-peac-1882169",
+   "source": "Unstop · organizer listing checked 25 Dec 2026",
+   "category": "AI / GenAI",
+   "tags": [
+    "AI Agents",
+    "Student",
+    "Pune"
+   ],
+   "bestFit": true,
+   "description": "Online idea PPT qualifier followed by a 24-hour on-campus agent build and jury feedback.",
+   "teams": "1–4; diploma, UG and PG students, cross-college allowed",
+   "notes": "Official event https://ignisia.tech/events/ai-hackathon and FAQ https://ignisia.tech/; festival date still coming soon on official site, so confirm before travel. Outstation finalists get campus stay and meals; no travel provided. Existing projects not allowed.",
+   "verified": true,
+   "status": "open",
+   "banner": null,
+   "bannerSource": "placeholder",
+   "bannerFit": "cover",
+   "addedDate": "2026-12-25",
+   "lastScanned": "2026-12-25"
+  },
+  {
+   "id": "codeorcope-hackathon-2027",
+   "slug": "codeorcope-hackathon-2027",
+   "title": "CodeOrCope Hackathon",
+   "dates": null,
+   "deadline": "24 Jan 2027, 12:00 AM IST (end of 23 Jan)",
+   "city": "Online",
+   "mode": "online",
+   "fee": "Free",
+   "prize": "₹20,000 listed prize pool; internship opportunities and other perks",
+   "link": "https://api.unstop.com/hackathons/codeorcope-hackathon-justcode-1887116",
+   "source": "Unstop · organizer listing checked 25 Dec 2026",
+   "category": "Hackathon",
+   "tags": [
+    "Student",
+    "Full Stack",
+    "Product"
+   ],
+   "bestFit": true,
+   "description": "Submit a short idea PDF, then shortlisted teams build and share a testable product and source repository.",
+   "teams": "1–4; UG/PG and engineering students eligible",
+   "notes": "Organizer advertises domain and $500 Adaption credits for participants; eligibility/redemption and internship terms not guaranteed. Round dates not published.",
+   "verified": true,
+   "status": "open",
+   "banner": null,
+   "bannerSource": "placeholder",
+   "bannerFit": "cover",
+   "addedDate": "2026-12-25",
+   "lastScanned": "2026-12-25"
+  },
+  {
+   "id": "0xti-2-0-rec-chennai",
+   "slug": "0xti-2-0-rec-chennai",
+   "title": "0xTi 2.0 — Rajalakshmi Engineering College",
+   "dates": "9–10 Jan 2027 online prelims; 30–31 Jan 2027 Chennai finale",
+   "deadline": "7 Jan 2027, 12:00 AM IST (end of 6 Jan)",
+   "city": "Chennai",
+   "mode": "hybrid",
+   "fee": "Free registration; finale fee not stated",
+   "prize": "₹3 lakh listed finalist prize amounts",
+   "link": "https://api.unstop.com/hackathons/0xti-20-hactivate-2027-rajalakshmi-engineering-college-rec-chennai-1888373",
+   "source": "Unstop · organizer listing checked 25 Dec 2026",
+   "category": "Cybersecurity",
+   "tags": [
+    "CTF",
+    "Student"
+   ],
+   "bestFit": false,
+   "description": "Inter-college CTF: 24-hour online qualifier, top 50 teams advance to on-campus final.",
+   "teams": "3–4; college/university students, inter-college teams allowed",
+   "notes": "Travel and stay support not stated. No paid final fee confirmed; check rules before travel.",
+   "verified": true,
+   "status": "open",
+   "banner": null,
+   "bannerSource": "placeholder",
+   "bannerFit": "cover",
+   "addedDate": "2026-12-25",
+   "lastScanned": "2026-12-25"
   }
  ]
 }
