@@ -40,7 +40,7 @@ export interface WatchlistItem {
   lastScanned: string | null;
 }
 
-export const LAST_SCANNED = "2026-12-31";
+export const LAST_SCANNED = "2027-01-01";
 export const hackathonEvents: PortalEvent[] = (hackathons as { events: PortalEvent[] }).events;
 export const communityEvents: PortalEvent[] = (community as { events: PortalEvent[] }).events;
 export const watchlistItems: WatchlistItem[] = (watchlist as { events: WatchlistItem[] }).events;
